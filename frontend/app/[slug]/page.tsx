@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getPaste } from '@/lib/api';
 import { APIError, type PasteViewResponse } from '@/lib/types';
 import { PasteViewer } from '@/components/PasteViewer';
+export const metadata = { title: 'View Paste' };
 
 // Paste content is dynamic (per-slug, may expire), and the API client fetches
 // with `cache: 'no-store'`. Render on-demand on every request so visitors always
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
  * the expired state even before the dedicated error components (task 13.x)
  * exist. Task 13.3 will refine the canonical expired page; the messaging here
  * mirrors Req 3.9 ("Paste Expired") and Req 7.2 (explanation that the
- * content was auto-deleted, plus a "Kembali ke Home" action).
+ * content was auto-deleted, plus a "Back to Home" action).
  */
 function ExpiredPaste() {
   return (
@@ -58,7 +59,7 @@ function ExpiredPaste() {
 
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-hover focus-visible:ring-offset-2 focus-visible:ring-offset-dark-800"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent-hover focus-visible:ring-offset-2 focus-visible:ring-offset-dark-800"
         >
           Back to Home
         </Link>

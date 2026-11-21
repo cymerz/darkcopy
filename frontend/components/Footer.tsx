@@ -21,35 +21,35 @@ export function Footer() {
               href="https://github.com/cymerz/darkcopy_pub"
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-hot-pink focus:outline-none"
+              className="transition-colors hover:text-hot-pink"
             >
               GitHub
             </Link>
             {' / '}
             <Link
               href="/new"
-              className="transition-colors hover:text-hot-pink focus:outline-none"
+              className="transition-colors hover:text-hot-pink"
             >
               Create Paste
             </Link>
             {' / '}
             <Link
               href="/upload"
-              className="transition-colors hover:text-hot-pink focus:outline-none"
+              className="transition-colors hover:text-hot-pink"
             >
               Upload File
             </Link>
             {' / '}
             <Link
               href="/admin"
-              className="transition-colors hover:text-hot-pink focus:outline-none"
+              className="transition-colors hover:text-hot-pink"
             >
               Admin Panel
             </Link>
             {' / '}
             <Link
               href="/tos"
-              className="transition-colors hover:text-hot-pink focus:outline-none"
+              className="transition-colors hover:text-hot-pink"
             >
               Terms of Service
             </Link>

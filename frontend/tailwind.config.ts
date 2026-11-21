@@ -27,6 +27,7 @@ const config: Config = {
         outline: 'rgb(var(--color-outline) / <alpha-value>)',
         'outline-variant': 'rgb(var(--color-outline-variant) / <alpha-value>)',
         error: 'rgb(var(--color-error) / <alpha-value>)',
+        'on-fill': 'rgb(var(--color-on-fill) / <alpha-value>)',
         'error-container': 'rgb(var(--color-error-container) / <alpha-value>)',
         // Legacy dark scale mapped to new colors
         dark: {
@@ -71,7 +72,7 @@ const config: Config = {
       animation: {
         'crt-scanline': 'crt-scanline 8s linear infinite',
         'crt-flicker': 'crt-flicker 0.15s infinite',
-        'terminal-blink': 'terminal-blink 1s step-end infinite',
+        'terminal-blink': 'terminal-blink 1s step-end 5',
       },
     },
   },

@@ -10,7 +10,7 @@ import { AdminDashboard } from '@/components/AdminDashboard';
 
 // Keep the admin route out of search engines and crawlers.
 export const metadata: Metadata = {
-  title: 'Panel Admin',
+  title: 'Admin Panel',
   robots: {
     index: false,
     follow: false,

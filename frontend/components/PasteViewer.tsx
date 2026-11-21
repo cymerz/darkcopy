@@ -169,7 +169,7 @@ export function PasteViewer({ paste }: PasteViewerProps) {
           type="button"
           onClick={handleReveal}
           disabled={revealing}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-tertiary text-tertiary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-tertiary hover:text-black active:translate-y-[2px] disabled:opacity-55 disabled:cursor-not-allowed"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-tertiary text-tertiary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-tertiary hover:text-on-fill active:translate-y-[2px] disabled:opacity-55 disabled:cursor-not-allowed"
         >
           {revealing ? 'REVEALING...' : 'REVEAL PASTE'}
         </button>
@@ -200,12 +200,12 @@ export function PasteViewer({ paste }: PasteViewerProps) {
             placeholder="Enter Decryption Key"
             value={customKeyInput}
             onChange={(e) => setCustomKeyInput(e.target.value)}
-            className="w-full max-w-xs min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:outline-none"
+            className="w-full max-w-xs min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary"
           />
           <div>
             <button
               type="submit"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black active:translate-y-[2px]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]"
             >
               DECRYPT PASTE
             </button>
@@ -231,7 +231,7 @@ export function PasteViewer({ paste }: PasteViewerProps) {
               <span className="w-2.5 h-2.5 rounded-full bg-success-green animate-terminal-blink" />
             </div>
             <h1 className="font-mono text-sm text-secondary uppercase tracking-wider">
-              {'>'} PREVIEW_PASTE.EXE — {title}
+              {'>'} PREVIEW_PASTE.EXE: {title}
             </h1>
           </div>
           <span className="text-label-caps text-outline">STATUS: ACTIVE</span>
@@ -257,26 +257,26 @@ export function PasteViewer({ paste }: PasteViewerProps) {
       <div className="flex flex-wrap items-center gap-2 border-2 border-surface-variant bg-surface-container-lowest p-2">
         <CopyButton content={displayContent} />
         <button type="button" onClick={handleDownload}
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px]">
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px]">
           DOWNLOAD
         </button>
         <a href={`/api/raw/${paste.slug}`} target="_blank" rel="noopener noreferrer"
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary">
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary">
           RAW
         </a>
         <Link href={`/qr?path=${encodeURIComponent(`/${paste.slug}`)}`}
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary">
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary">
           QR CODE
         </Link>
         <button type="button" onClick={handleFork} disabled={isForking}
-          className="inline-flex min-h-[36px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
           {isForking ? 'LOADING...' : 'FORK'}
         </button>
         <div className="mx-1 h-5 w-px bg-surface-variant" aria-hidden="true" />
         {!paste.is_encrypted && (
           <button type="button" onClick={() => setShowHighlighting((v) => !v)}
             aria-pressed={showHighlighting}
-            className={`inline-flex min-h-[36px] items-center justify-center px-3 py-1.5 text-xs font-mono uppercase tracking-wider border-2 transition-all ${
+            className={`inline-flex min-h-[44px] items-center justify-center px-3 py-1.5 text-xs font-mono uppercase tracking-wider border-2 transition-all ${
               showHighlighting
                 ? 'border-secondary text-secondary bg-secondary/10'
                 : 'border-surface-variant text-on-surface-variant hover:border-secondary hover:text-secondary'

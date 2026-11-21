@@ -26,6 +26,7 @@
     --color-outline-variant: 202 187 212;
     --color-error: 185 28 28;
     --color-error-container: 254 226 226;
+    --color-on-fill: 255 255 255;
 
     /* Chroma syntax tokens — light theme */
     --tok-kw: 173 35 121;
@@ -62,17 +63,18 @@
     --color-outline-variant: 77 67 84;
     --color-error: 255 180 171;
     --color-error-container: 147 0 10;
+    --color-on-fill: 9 9 11;
 
     /* Chroma syntax tokens — dark theme (dracula-aligned) */
     --tok-kw: 255 121 198;
     --tok-str: 241 250 140;
-    --tok-com: 98 114 164;
+    --tok-com: 125 140 190;
     --tok-fn: 80 250 123;
     --tok-lit: 189 147 249;
     --tok-type: 139 233 253;
     --tok-num: 255 184 108;
     --tok-base: 248 248 242;
-    --tok-punct: 68 71 90;
+    --tok-punct: 150 155 180;
   }
 
 
@@ -95,8 +97,42 @@
 
   /* Selection color */
   ::selection {
-    background: rgba(76, 215, 246, 0.3);
-    color: #eadfed;
+    background: rgb(var(--color-secondary) / 0.3);
+    color: rgb(var(--color-on-surface));
+  }
+
+  /* One visible keyboard focus indicator for every control (R-32) */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-secondary));
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: 0;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   /* Floatplane-style dot grid background */

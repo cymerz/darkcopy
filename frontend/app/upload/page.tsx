@@ -1,5 +1,6 @@
 import { getUploadOptions } from '@/lib/api';
 import { FileUploader } from '@/components/FileUploader';
+export const metadata = { title: 'Upload File' };
 
 export const dynamic = 'force-dynamic';
 

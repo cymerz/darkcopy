@@ -7,6 +7,7 @@ import { formatFileSize } from '@/lib/utils';
 import { ReportButton } from '@/components/ReportButton';
 import { GenerateLinkButton } from '@/components/GenerateLinkButton';
 import { CountdownTimer } from '@/components/CountdownTimer';
+export const metadata = { title: 'View File' };
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,7 @@ function ExpiredFile() {
           <h1 className="text-xl font-mono text-secondary uppercase tracking-wider">FILE EXPIRED</h1>
           <p className="text-sm font-mono text-on-surface-variant">This file has expired and was automatically deleted by the system, so it is no longer available for download.</p>
         </div>
-        <Link href="/" className="inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-5 py-2.5 text-sm font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-black">
+        <Link href="/" className="inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-5 py-2.5 text-sm font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-on-fill">
           {'>'} BACK TO HOME
         </Link>
       </div>
@@ -103,7 +104,7 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
               <span className="w-2.5 h-2.5 rounded-full bg-success-green animate-terminal-blink" />
             </div>
             <h1 className="font-mono text-sm text-secondary uppercase tracking-wider break-all">
-              {'>'} FILE_INSPECTOR.SYS — {filename}
+              {'>'} FILE_INSPECTOR.SYS: {filename}
             </h1>
           </div>
           <span className="text-label-caps text-outline">STATUS: READY</span>
@@ -115,13 +116,13 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
         <div className="lg:col-span-8 space-y-4">
           {category === 'image' && (
             <div className="border-2 border-surface-variant bg-surface-container-lowest p-2 flex justify-center items-center group">
-              <img src={previewHref} alt={filename}
-                className="relative max-h-[400px] w-auto max-w-full object-contain transition-all duration-500 grayscale hover:grayscale-0 group-hover:shadow-[0_0_30px_rgba(76,215,246,0.2)]" loading="lazy" />
+              <img src={previewHref} alt={filename} width={800} height={400} fetchPriority="high"
+                className="relative max-h-[400px] w-auto max-w-full object-contain transition-all duration-500 grayscale hover:grayscale-0 group-hover:shadow-[0_0_30px_rgba(76,215,246,0.2)]"  />
             </div>
           )}
           {category === 'video' && (
             <div className="border-2 border-surface-variant bg-terminal-bg p-2">
-              <video src={previewHref} controls className="relative w-full max-h-[350px] object-contain" preload="metadata">
+              <video src={previewHref} controls className="relative w-full aspect-video max-h-[350px] object-contain" preload="metadata">
                 Your browser does not support video preview.
               </video>
             </div>
@@ -138,11 +139,11 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
           <div className="grid grid-cols-2 gap-3">
             <div className="border-2 border-surface-variant bg-surface-container-lowest p-3">
               <p className="text-label-caps text-outline">SIZE</p>
-              <p className="text-sm font-mono text-on-surface mt-1">{sizeBytes != null ? formatFileSize(sizeBytes) : '—'}</p>
+              <p className="text-sm font-mono text-on-surface mt-1">{sizeBytes != null ? formatFileSize(sizeBytes) : 'N/A'}</p>
             </div>
             <div className="border-2 border-surface-variant bg-surface-container-lowest p-3">
               <p className="text-label-caps text-outline">TYPE</p>
-              <p className="text-sm font-mono text-on-surface mt-1">{mimeType ? mimeType.split('/')[1]?.toUpperCase() || mimeType : '—'}</p>
+              <p className="text-sm font-mono text-on-surface mt-1">{mimeType ? mimeType.split('/')[1]?.toUpperCase() || mimeType : 'N/A'}</p>
             </div>
             <div className="border-2 border-surface-variant bg-surface-container-lowest p-3">
               <p className="text-label-caps text-outline">DOWNLOADS</p>
@@ -157,8 +158,8 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
           {/* Integrity hashes */}
           <div className="border-2 border-surface-variant bg-surface-container-lowest p-3">
             <p className="text-label-caps text-outline mb-1">INTEGRITY_CHECK</p>
-            <p className="text-xs font-mono text-on-surface-variant break-all">MD5: <span className="text-outline">{metadata.md5 || '—'}</span></p>
-            <p className="text-xs font-mono text-on-surface-variant break-all">SHA256: <span className="text-outline">{metadata.sha256 || '—'}</span></p>
+            <p className="text-xs font-mono text-on-surface-variant break-all">MD5: <span className="text-outline">{metadata.md5 || 'N/A'}</span></p>
+            <p className="text-xs font-mono text-on-surface-variant break-all">SHA256: <span className="text-outline">{metadata.sha256 || 'N/A'}</span></p>
           </div>
         </div>
 
@@ -170,7 +171,7 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
             </div>
             <div className="p-4 space-y-3">
               <a href={downloadHref} download={filename}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-secondary text-secondary font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px]">
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-secondary text-secondary font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px]">
                 {'>'} DOWNLOAD FILE
               </a>
               <GenerateLinkButton slug={slug} />
@@ -180,7 +181,7 @@ function FileInfo({ slug, metadata }: { slug: string; metadata: FileMetadata }) 
               </Link>
               <button type="button" disabled
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-danger-red/40 text-danger-red/40 font-mono text-sm uppercase tracking-wider cursor-not-allowed">
-                [ DESTROY DATA ] — ADMIN ONLY
+                [ DESTROY DATA ] (ADMIN ONLY)
               </button>
             </div>
           </div>

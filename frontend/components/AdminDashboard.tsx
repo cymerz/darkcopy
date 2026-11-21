@@ -64,7 +64,7 @@ function TabBar({ tabs, current, onChange }: { tabs: { key: string; label: strin
               : 'text-on-surface-variant hover:text-secondary'
           }`}>
           {t.label}{t.count !== undefined ? ` (${t.count})` : ''}
-          {t.alert && t.count && t.count > 0 ? <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-danger-red px-1.5 py-0.5 text-[10px] leading-none text-white">{t.count}</span> : ''}
+          {t.alert && t.count && t.count > 0 ? <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-danger-red px-1.5 py-0.5 text-[10px] leading-none text-on-fill">{t.count}</span> : ''}
         </button>
       ))}
     </div>
@@ -112,11 +112,11 @@ function TokenGate() {
             <label htmlFor="admin-token" className="text-label-caps text-secondary">ADMIN_TOKEN</label>
             <input type="password" id="admin-token" value={token} onChange={(e) => setToken(e.target.value)}
               disabled={loading} autoComplete="off" autoFocus placeholder="********"
-              className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:outline-none focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60" />
+              className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
           {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">⚠ ERROR: {error}</p></div>}
           <button type="submit" disabled={loading}
-            className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black active:translate-y-[2px] disabled:opacity-60">
+            className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px] disabled:opacity-60">
             {loading ? 'VERIFYING...' : '> LOGIN'}
           </button>
         </form>
@@ -249,15 +249,15 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <button type="button" onClick={handlePurge} disabled={loading || purging}
-              className="inline-flex min-h-[40px] items-center justify-center border-2 border-tertiary text-tertiary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-tertiary hover:text-black active:translate-y-[1px] disabled:opacity-60">
+              className="inline-flex min-h-[44px] items-center justify-center border-2 border-tertiary text-tertiary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-tertiary hover:text-on-fill active:translate-y-[1px] disabled:opacity-60">
               {purging ? 'PURGING...' : '> PURGE EXPIRED'}
             </button>
             <button type="button" onClick={reload} disabled={loading}
-              className="inline-flex min-h-[40px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
+              className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
               [ RELOAD ]
             </button>
             <button type="button" onClick={onLogout}
-              className="inline-flex min-h-[40px] items-center justify-center border-2 border-hot-pink text-hot-pink px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-hot-pink hover:text-black active:translate-y-[1px]">
+              className="inline-flex min-h-[44px] items-center justify-center border-2 border-hot-pink text-hot-pink px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-hot-pink hover:text-on-fill active:translate-y-[1px]">
               [ LOGOUT ]
             </button>
           </div>
@@ -289,10 +289,10 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <div className="space-y-6">
           {/* Stats grid */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard label="TOTAL PASTES" value={stats ? String(stats.total_pastes) : '—'} />
-            <StatCard label="TOTAL FILES" value={stats ? String(stats.total_files) : '—'} />
-            <StatCard label="STORAGE" value={stats && stats.total_bytes !== undefined ? formatFileSize(stats.total_bytes) : '—'} />
-            <StatCard label="PENDING REPORTS" value={stats ? String(stats.pending_reports) : '—'} highlight={!!(stats && stats.pending_reports > 0)} />
+            <StatCard label="TOTAL PASTES" value={stats ? String(stats.total_pastes) : '...'} />
+            <StatCard label="TOTAL FILES" value={stats ? String(stats.total_files) : '...'} />
+            <StatCard label="STORAGE" value={stats && stats.total_bytes !== undefined ? formatFileSize(stats.total_bytes) : '...'} />
+            <StatCard label="PENDING REPORTS" value={stats ? String(stats.pending_reports) : '...'} highlight={!!(stats && stats.pending_reports > 0)} />
           </div>
 
           {/* S3 Sharding */}
@@ -380,7 +380,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           <div className="flex items-center gap-3">
             <input type="text" value={pasteSearch} onChange={(e) => setPasteSearch(e.target.value)}
               placeholder="Search pastes by title, slug, or content..."
-              className="flex-1 min-h-[40px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:outline-none" />
+              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary" />
             {pasteTotal > 0 && <span className="shrink-0 text-xs font-mono text-on-surface-variant">{pasteTotal} result{pasteTotal !== 1 ? 's' : ''}</span>}
           </div>
           {loadingPastes ? <p className="py-8 text-center text-xs font-mono text-on-surface-variant">LOADING PASTES...</p> : (
@@ -389,12 +389,12 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
               {pasteTotal > PAGE_SIZE && (
                 <div className="flex items-center justify-between px-2">
                   <button type="button" onClick={() => setPastePage((p) => Math.max(0, p - 1))} disabled={pastePage === 0}
-                    className="inline-flex min-h-[36px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
+                    className="inline-flex min-h-[44px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
                     [ PREV ]
                   </button>
                   <span className="text-xs font-mono text-on-surface-variant">Page {pastePage + 1} of {Math.ceil(pasteTotal / PAGE_SIZE)}</span>
                   <button type="button" onClick={() => setPastePage((p) => p + 1)} disabled={(pastePage + 1) * PAGE_SIZE >= pasteTotal}
-                    className="inline-flex min-h-[36px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
+                    className="inline-flex min-h-[44px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
                     [ NEXT ]
                   </button>
                 </div>
@@ -407,7 +407,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           <div className="flex items-center gap-3">
             <input type="text" value={fileSearch} onChange={(e) => setFileSearch(e.target.value)}
               placeholder="Search files by filename or slug..."
-              className="flex-1 min-h-[40px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:outline-none" />
+              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary" />
             {fileTotal > 0 && <span className="shrink-0 text-xs font-mono text-on-surface-variant">{fileTotal} result{fileTotal !== 1 ? 's' : ''}</span>}
           </div>
           {loadingFiles ? <p className="py-8 text-center text-xs font-mono text-on-surface-variant">LOADING FILES...</p> : (
@@ -416,12 +416,12 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
               {fileTotal > PAGE_SIZE && (
                 <div className="flex items-center justify-between px-2">
                   <button type="button" onClick={() => setFilePage((p) => Math.max(0, p - 1))} disabled={filePage === 0}
-                    className="inline-flex min-h-[36px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
+                    className="inline-flex min-h-[44px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
                     [ PREV ]
                   </button>
                   <span className="text-xs font-mono text-on-surface-variant">Page {filePage + 1} of {Math.ceil(fileTotal / PAGE_SIZE)}</span>
                   <button type="button" onClick={() => setFilePage((p) => p + 1)} disabled={(filePage + 1) * PAGE_SIZE >= fileTotal}
-                    className="inline-flex min-h-[36px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
+                    className="inline-flex min-h-[44px] items-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-40 disabled:cursor-not-allowed">
                     [ NEXT ]
                   </button>
                 </div>
@@ -460,7 +460,7 @@ function ListSection({ items, busySlug, onDelete, type }: { items: (AdminPasteIt
               </div>
             </div>
             <button type="button" onClick={() => onDelete(item.slug)} disabled={busySlug === item.slug}
-              className="inline-flex min-h-[36px] shrink-0 items-center justify-center border-2 border-danger-red text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-white active:translate-y-[1px] disabled:opacity-60">
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center border-2 border-danger-red text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-on-fill active:translate-y-[1px] disabled:opacity-60">
               {busySlug === item.slug ? '...' : '[ DELETE ]'}
             </button>
           </div>
@@ -493,12 +493,12 @@ function ReportsTableSection({ reports, busyId, onStatus, onDeleteContent, onDel
             </div>
             {r.details && <p className="whitespace-pre-wrap break-words bg-terminal-bg border border-surface-variant px-3 py-2 text-xs font-mono text-on-surface mb-3">{r.details}</p>}
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              {r.status !== 'reviewed' && <button type="button" onClick={() => onStatus(r.id, 'reviewed')} disabled={busy} className="inline-flex min-h-[36px] items-center justify-center border-2 border-success-green text-success-green px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-success-green hover:text-black disabled:opacity-60">MARK REVIEWED</button>}
-              {r.status !== 'dismissed' && <button type="button" onClick={() => onStatus(r.id, 'dismissed')} disabled={busy} className="inline-flex min-h-[36px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-60">DISMISS</button>}
-              {r.status !== 'pending' && <button type="button" onClick={() => onStatus(r.id, 'pending')} disabled={busy} className="inline-flex min-h-[36px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-60">RESTORE</button>}
-              <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary">VIEW</a>
-              <button type="button" onClick={() => onDeleteContent(r.id, r.resource_type, r.slug)} disabled={busy} className="inline-flex min-h-[36px] items-center justify-center border-2 border-danger-red bg-danger-red/20 text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-white disabled:opacity-60">{busy ? '...' : 'DELETE CONTENT'}</button>
-              <button type="button" onClick={() => onDelete(r.id)} disabled={busy} className="sm:ml-auto inline-flex min-h-[36px] items-center justify-center border-2 border-danger-red text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-white disabled:opacity-60">{busy ? '...' : 'DELETE REPORT'}</button>
+              {r.status !== 'reviewed' && <button type="button" onClick={() => onStatus(r.id, 'reviewed')} disabled={busy} className="inline-flex min-h-[44px] items-center justify-center border-2 border-success-green text-success-green px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-success-green hover:text-on-fill disabled:opacity-60">MARK REVIEWED</button>}
+              {r.status !== 'dismissed' && <button type="button" onClick={() => onStatus(r.id, 'dismissed')} disabled={busy} className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-60">DISMISS</button>}
+              {r.status !== 'pending' && <button type="button" onClick={() => onStatus(r.id, 'pending')} disabled={busy} className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary disabled:opacity-60">RESTORE</button>}
+              <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary">VIEW</a>
+              <button type="button" onClick={() => onDeleteContent(r.id, r.resource_type, r.slug)} disabled={busy} className="inline-flex min-h-[44px] items-center justify-center border-2 border-danger-red bg-danger-red/20 text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-on-fill disabled:opacity-60">{busy ? '...' : 'DELETE CONTENT'}</button>
+              <button type="button" onClick={() => onDelete(r.id)} disabled={busy} className="sm:ml-auto inline-flex min-h-[44px] items-center justify-center border-2 border-danger-red text-danger-red px-3 py-1 text-xs font-mono uppercase tracking-wider transition-all hover:bg-danger-red hover:text-on-fill disabled:opacity-60">{busy ? '...' : 'DELETE REPORT'}</button>
             </div>
           </div>
         );
@@ -640,7 +640,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
             type="button"
             onClick={handleCreateSnapshot}
             disabled={creating || loading}
-            className="inline-flex min-h-[40px] items-center justify-center border-2 border-secondary text-secondary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-black active:translate-y-[1px] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-on-fill active:translate-y-[1px] disabled:opacity-60"
           >
             {creating ? 'CREATING...' : '+ CREATE SNAPSHOT NOW'}
           </button>
@@ -687,7 +687,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
               type="button"
               onClick={handleCreateSnapshot}
               disabled={creating}
-              className="mt-4 inline-flex min-h-[40px] items-center justify-center border-2 border-secondary text-secondary px-4 py-1.5 text-xs font-mono uppercase tracking-wider hover:bg-secondary hover:text-black"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-4 py-1.5 text-xs font-mono uppercase tracking-wider hover:bg-secondary hover:text-on-fill"
             >
               CREATE FIRST SNAPSHOT
             </button>
@@ -719,7 +719,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
                       <button
                         type="button"
                         onClick={() => handleDownloadFile(b.filename)}
-                        className="inline-flex min-h-[32px] items-center border border-secondary text-secondary px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-secondary hover:text-black transition-colors"
+                        className="inline-flex min-h-[44px] items-center border border-secondary text-secondary px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-secondary hover:text-on-fill transition-colors"
                       >
                         [ DOWNLOAD ]
                       </button>
@@ -727,7 +727,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
                         type="button"
                         onClick={() => handleRestoreSnapshot(b.filename)}
                         disabled={restoringFilename === b.filename}
-                        className="inline-flex min-h-[32px] items-center border border-warning-orange text-warning-orange px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-warning-orange hover:text-black transition-colors disabled:opacity-50"
+                        className="inline-flex min-h-[44px] items-center border border-warning-orange text-warning-orange px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-warning-orange hover:text-on-fill transition-colors disabled:opacity-50"
                       >
                         {restoringFilename === b.filename ? 'RESTORING...' : '[ RESTORE ]'}
                       </button>
@@ -746,7 +746,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
           Upload an external JSON backup file for strict schema validation & parameterized restoration.
         </p>
         <div className="flex items-center gap-3 pt-2">
-          <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center border-2 border-surface-variant text-on-surface px-4 py-1.5 text-xs font-mono uppercase tracking-wider hover:border-secondary hover:text-secondary">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center border-2 border-surface-variant text-on-surface px-4 py-1.5 text-xs font-mono uppercase tracking-wider hover:border-secondary hover:text-secondary">
             <span>{uploading ? 'UPLOADING & VALIDATING...' : 'SELECT JSON FILE TO RESTORE'}</span>
             <input
               type="file"

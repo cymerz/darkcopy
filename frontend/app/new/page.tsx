@@ -1,5 +1,6 @@
 import { getNewPasteOptions } from '@/lib/api';
 import { PasteForm } from '@/components/PasteForm';
+export const metadata = { title: 'Create Paste' };
 
 export const dynamic = 'force-dynamic';
 

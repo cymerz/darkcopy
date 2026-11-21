@@ -130,11 +130,11 @@ export function PasswordGate({ slug, resourceType, onUnlock }: PasswordGateProps
             <input type="password" id="password" value={password}
               onChange={(e) => setPassword(e.target.value)} disabled={!formEnabled}
               autoComplete="off" autoFocus placeholder="********"
-              className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:outline-none focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60" />
+              className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
           {state.errorMessage && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">⚠ ERROR: {state.errorMessage}</p></div>}
           <button type="submit" disabled={submitDisabled}
-            className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black active:translate-y-[2px] disabled:opacity-60">
+            className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px] disabled:opacity-60">
             {isLoading ? 'PROCESSING...' : state.status === 'rate_limited' ? 'COOLDOWN...' : `> ${submitLabel.toUpperCase()}`}
           </button>
         </form>
