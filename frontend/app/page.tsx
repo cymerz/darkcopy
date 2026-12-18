@@ -6,7 +6,9 @@ import { HorizonHome } from '@/components/event-horizon/HorizonHome';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
   let pastes = [];
   let files = [];
   try {
@@ -18,12 +20,15 @@ export default async function HomePage() {
     throw error;
   }
 
-  if (process.env.EVENT_HORIZON_ENABLED === 'true') {
+  if ((await searchParams).view !== 'legacy') {
     return <HorizonHome pastes={pastes} files={files} />;
   }
 
   return (
     <div className="space-y-10 md:space-y-14">
+      <Link href="/" className="inline-flex items-center min-h-11 text-secondary hover:underline">
+        Back to DarkCopy
+      </Link>
       {/* Hero Section */}
       <div className="text-center space-y-5 max-w-3xl mx-auto py-8 md:py-12">
         <h1 className="font-display text-headline-xl text-secondary drop-shadow-[0_0_30px_rgba(76,215,246,0.5)]">

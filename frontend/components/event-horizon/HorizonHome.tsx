@@ -50,6 +50,7 @@ export function HorizonHome({ pastes, files }: PasteListResponse) {
       </section>
       <footer>
         <p>DarkCopy is an anonymous sharing service. We are not responsible for user uploads. Illegal content may be reported for removal.</p>
+        <Link href="/?view=legacy" prefetch={false}>Legacy UI</Link>
         <Link href="/tos">Terms of service</Link>
         <Link href="/admin">Admin</Link>
       </footer>
