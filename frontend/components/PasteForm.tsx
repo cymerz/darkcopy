@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createPaste } from '@/lib/api';
 import { APIError } from '@/lib/types';
+import { Background } from './event-horizon/Background';
 import { CopyButton } from '@/components/CopyButton';
 import type { ExpiryOption, Language } from '@/lib/types';
 import { generateEncryptionKey, encryptText } from '@/lib/crypto';
@@ -58,6 +59,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
     () => '',
   );
 
+  const [redirecting, setRedirecting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdURL, setCreatedURL] = useState<string | null>(null);
@@ -130,8 +132,10 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
       }
 
       const redirectPath = isEncrypted ? `/${slug}#key=${encryptionKey}` : `/${slug}`;
+      setRedirecting(true);
       router.push(redirectPath);
     } catch (err) {
+      setRedirecting(false);
       setError(err instanceof APIError ? err.message : 'An error occurred while creating the paste.');
       setIsSubmitting(false);
     }
@@ -140,6 +144,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
   if (createdURL) {
     return (
       <div className="space-y-6">
+        <Background compact state="success" />
         <div className="border-2 border-secondary bg-secondary/10 px-4 py-3">
           <p className="text-sm font-mono text-secondary">✓ BURN-AFTER-READ PASTE CREATED</p>
           <p className="text-xs font-mono text-on-surface-variant mt-1">Share the link once. The paste deletes after the first visit.</p>
@@ -163,6 +168,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <Background compact state={error ? 'error' : redirecting ? 'success' : isSubmitting ? 'finalizing' : 'composing'} />
       {disabled && (
         <div className="border-2 border-tertiary bg-surface-container-low px-4 py-3">
           <p className="text-sm font-mono text-tertiary">⚠ PASTE CREATION SUSPENDED: SYSTEM MAINTENANCE</p>

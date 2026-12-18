@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { default as DOMPurifyType } from 'dompurify';
 import { CopyButton } from '@/components/CopyButton';
 import { CountdownTimer } from '@/components/CountdownTimer';
+import { Expiry } from './event-horizon/Expiry';
 import { ReportButton } from '@/components/ReportButton';
 import { forkPaste, getPaste } from '@/lib/api';
 import { APIError } from '@/lib/types';
@@ -45,6 +46,14 @@ function themeHighlight(html: string): string {
 }
 
 export function PasteViewer({ paste }: PasteViewerProps) {
+  return (
+    <Expiry key={paste.slug} kind="Paste" seconds={paste.remaining_seconds} expiresAt={paste.expires_at}>
+      <ActivePaste paste={paste} />
+    </Expiry>
+  );
+}
+
+function ActivePaste({ paste }: PasteViewerProps) {
   const title = paste.title.trim() || 'Untitled';
   const [showHighlighting, setShowHighlighting] = useState(true);
 

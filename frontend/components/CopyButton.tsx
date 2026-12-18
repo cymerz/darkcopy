@@ -38,7 +38,7 @@ export function CopyButton({ content }: CopyButtonProps) {
       aria-live="polite" aria-label={label}
       className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-all active:translate-y-[1px] ${stateStyles}`}>
       {state === 'copied' ? (
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><polyline points="20 6 9 17 4 12" /></svg>
+        <svg className="w-3.5 h-3.5 copy-success-morph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
       ) : state === 'error' ? (
         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       ) : (

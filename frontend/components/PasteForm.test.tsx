@@ -47,6 +47,19 @@ beforeEach(() => {
 // --- Tests -----------------------------------------------------------------
 
 describe('PasteForm', () => {
+  it('shows an anonymous composing state and only pulses after a valid response', async () => {
+    createPasteMock.mockResolvedValue({ slug: 'test', url: '/test' });
+    const { container } = renderForm();
+    const state = () => container.querySelector('[data-motion]')?.getAttribute('data-motion');
+    expect(state()).toBe('composing');
+    fireEvent.change(screen.getByLabelText(/CONTENT/), { target: { value: 'private text' } });
+    fireEvent.submit(screen.getByRole('button', { name: /> CREATE PASTE/ }));
+    expect(state()).toBe('finalizing');
+    await waitFor(() => expect(state()).toBe('success'));
+    expect(pushMock).toHaveBeenCalledWith('/test');
+    expect(container.querySelector('[data-motion]')?.outerHTML).not.toContain('private text');
+  });
+
   it('renders content, title, language, expiry, and visibility controls', () => {
     renderForm();
     expect(screen.getByLabelText(/CONTENT/)).toBeRequired();
@@ -140,6 +153,7 @@ describe('PasteForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Content cannot be empty',
     );
+    expect(document.querySelector('[data-motion="error"]')).toBeInTheDocument();
     // Input preserved, no navigation.
     expect(textarea.value).toBe('keep me');
     expect(pushMock).not.toHaveBeenCalled();

@@ -7,6 +7,7 @@ import { formatFileSize } from '@/lib/utils';
 import { ReportButton } from '@/components/ReportButton';
 import { GenerateLinkButton } from '@/components/GenerateLinkButton';
 import { CountdownTimer } from '@/components/CountdownTimer';
+import { Expiry } from '@/components/event-horizon/Expiry';
 export const metadata = { title: 'View File' };
 
 export const dynamic = 'force-dynamic';
@@ -56,22 +57,6 @@ function discardBody(response: Response): void {
   void response.body?.cancel().catch(() => {});
 }
 
-function ExpiredFile() {
-  return (
-    <div role="alert" className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
-      <div className="flex w-full max-w-md flex-col items-center gap-5 border-2 border-surface-variant bg-surface-container-lowest p-8">
-        <span aria-hidden="true" className="text-4xl text-tertiary font-mono">[!]</span>
-        <div className="space-y-2">
-          <h1 className="text-xl font-mono text-secondary uppercase tracking-wider">FILE EXPIRED</h1>
-          <p className="text-sm font-mono text-on-surface-variant">This file has expired and was automatically deleted by the system, so it is no longer available for download.</p>
-        </div>
-        <Link href="/" className="inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-5 py-2.5 text-sm font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-on-fill">
-          {'>'} BACK TO HOME
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 function getFileTypeCategory(filename: string, mimeType: string | null): 'image' | 'video' | 'audio' | null {
   const mime = mimeType?.toLowerCase() || '';
@@ -220,12 +205,19 @@ export default async function FileViewPage({ params }: { params: Promise<{ slug:
   }
 
   if (response.status === 404) { discardBody(response); notFound(); }
-  if (response.status === 410) { discardBody(response); return <ExpiredFile />; }
+  if (response.status === 410) { discardBody(response); return <Expiry kind="File" seconds={0} />; }
   if (response.status === 401) { await response.json().catch(() => null); redirect(`/f/${slug}/unlock`); }
   if (response.status === 200) {
     const metadata = readFileMetadata(response, slug);
     discardBody(response);
-    return <FileInfo slug={slug} metadata={metadata} />;
+    if (metadata.remainingSeconds != null && metadata.remainingSeconds <= 0) {
+      return <Expiry kind="File" seconds={0} />;
+    }
+    return (
+      <Expiry key={slug} kind="File" seconds={metadata.remainingSeconds}>
+        <FileInfo slug={slug} metadata={metadata} />
+      </Expiry>
+    );
   }
 
   const errorBody = await response.json().catch(() => null);

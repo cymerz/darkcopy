@@ -17,6 +17,7 @@ test('legacy home is available only on explicit request', async () => {
 
 test('default home links to the existing routes and handles an empty feed', async () => {
   render(await HomePage({searchParams: Promise.resolve({})}));
+  expect(document.querySelector('.eh-scene canvas[aria-hidden=true]')).toBeInTheDocument();
   expect(screen.queryByRole('heading', {name: 'DarkCopy'})).toBeInTheDocument();
   expect(screen.getByRole('link', {name: 'Create paste'})).toHaveAttribute('href', '/new');
   expect(screen.getByRole('link', {name: 'Upload file'})).toHaveAttribute('href', '/upload');

@@ -44,6 +44,7 @@ describe('CopyButton', () => {
       screen.getByRole('button').click();
     });
     expect(screen.getByRole('button')).toHaveTextContent('COPIED');
+    expect(screen.getByRole('button').querySelector('svg')).toHaveClass('copy-success-morph');
   });
 
   it('reverts to the default label after 2 seconds', async () => {

@@ -7,6 +7,9 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { FileUploader, visibilityLabel } from './FileUploader';
 import { formatFileSize } from '@/lib/utils';
 import type { ExpiryOption } from '@/lib/types';
+import { presignUpload, registerUploadedFile } from '@/lib/api';
+
+jest.mock('@/lib/api', () => ({ presignUpload: jest.fn(), registerUploadedFile: jest.fn() }));
 
 // --- Fixtures --------------------------------------------------------------
 
@@ -38,6 +41,27 @@ describe('visibilityLabel', () => {
 });
 
 describe('FileUploader', () => {
+  it('does not pulse on successful S3 transfer if registration fails', async () => {
+    const xhr = new XMLHttpRequest();
+    const send = jest.spyOn(xhr, 'send').mockImplementation(() => {});
+    jest.spyOn(window, 'XMLHttpRequest').mockImplementation(() => xhr);
+    jest.mocked(presignUpload).mockResolvedValue({
+      upload_url: '/test-storage', slug: 'direct', storage_key: 'object',
+    } as Awaited<ReturnType<typeof presignUpload>>);
+    jest.mocked(registerUploadedFile).mockRejectedValue(new Error('Registration failed'));
+    try {
+      const { container } = render(<FileUploader useDirectUpload expiryOptions={EXPIRY_OPTIONS} visibilities={VISIBILITIES} />);
+      fireEvent.drop(screen.getByLabelText(/Upload zone/), { dataTransfer: { files: [new File(['abc'], 'x.txt')] } });
+      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      await waitFor(() => expect(send).toHaveBeenCalled());
+      Object.defineProperty(xhr, 'status', {value: 204});
+      act(() => { xhr.dispatchEvent(new Event('load')); });
+      expect(container.querySelector('[data-motion=finalizing]')).toBeInTheDocument();
+      expect(await screen.findByRole('alert')).toHaveTextContent('Registration failed');
+      expect(container.querySelector('[data-motion=error]')).toBeInTheDocument();
+      expect(container.querySelector('[data-motion=success]')).toBeNull();
+    } finally { jest.restoreAllMocks(); }
+  });
   it('renders the drop zone, "SELECT FILE FROM SYSTEM" button, expiry, and visibility controls', () => {
     renderUploader();
     expect(screen.getByText(/DRAG FILE HERE OR TAP TO SELECT/)).toBeInTheDocument();
@@ -54,6 +78,7 @@ describe('FileUploader', () => {
     renderUploader();
     const dropZone = screen.getByLabelText(/Upload zone/);
     fireEvent.dragOver(dropZone);
+    expect(document.querySelector('[data-motion=dragging]')).toBeInTheDocument();
     expect(screen.getByText('RELEASE FILE HERE')).toBeInTheDocument();
 
     fireEvent.dragLeave(dropZone);
@@ -146,9 +171,46 @@ describe('FileUploader', () => {
         'FILE_URL',
       )) as HTMLInputElement;
       expect(urlInput.value).toContain('/f/abc123');
+      expect(document.querySelector('[data-motion=success]')).toBeInTheDocument();
     } finally {
       global.XMLHttpRequest = original;
     }
+  });
+
+  it('keeps a completed byte transfer in uploading state until the server returns a URL', async () => {
+    class ProgressXHR {
+      static instance: ProgressXHR;
+      upload = { onprogress: null as ((e: ProgressEvent) => void) | null };
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      status = 0;
+      responseText = '';
+      open = jest.fn();
+      setRequestHeader = jest.fn();
+      abort = jest.fn();
+      send = () => { ProgressXHR.instance = this; };
+    }
+    const original = global.XMLHttpRequest;
+    // @ts-expect-error - assigning a minimal mock for the test
+    global.XMLHttpRequest = ProgressXHR;
+    try {
+      renderUploader();
+      fireEvent.drop(screen.getByLabelText(/Upload zone/), { dataTransfer: { files: [new File(['abc'], 'x.txt')] } });
+      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      const motion = () => document.querySelector('.eh-banner');
+      expect(motion()).toHaveAttribute('data-motion', 'uploading');
+      expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
+      act(() => ProgressXHR.instance.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 2 } as ProgressEvent));
+      expect(motion()).toHaveAttribute('data-progress', '0.5');
+      act(() => ProgressXHR.instance.upload.onprogress?.({ lengthComputable: true, loaded: 3, total: 3 } as ProgressEvent));
+      expect(screen.getByText('100%')).toBeInTheDocument();
+      expect(motion()).toHaveAttribute('data-motion', 'finalizing');
+      expect(screen.queryByText(/UPLOADED SUCCESSFULLY/)).not.toBeInTheDocument();
+      ProgressXHR.instance.status = 201;
+      ProgressXHR.instance.responseText = '{}';
+      act(() => ProgressXHR.instance.onload?.());
+      expect(motion()).toHaveAttribute('data-motion', 'error');
+    } finally { global.XMLHttpRequest = original; }
   });
 
   it('shows the size-limit message on HTTP 413 (Req 5.9)', async () => {

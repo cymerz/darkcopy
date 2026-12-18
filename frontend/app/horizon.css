@@ -1,4 +1,4 @@
-/* Scope layout overrides to the opted-in homepage, including client navigation. */
+/* Scope layout overrides to the Event Horizon homepage, including client navigation. */
 body:has(main > .horizon) > :is(header, footer) { display: none; }
 main:has(> .horizon) { max-width: none; padding: 0; }
 .horizon {
@@ -125,4 +125,103 @@ main:has(> .horizon) { max-width: none; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .eh-actions a:hover { transform: none; }
+}
+/* The existing poster stays under the canvas until the first complete frame. */
+.eh-scene { position: relative; isolation: isolate; }
+.eh-motion { position: absolute; inset: 0; pointer-events: none; }
+.eh-motion canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .65s ease;
+}
+.eh-motion canvas[data-ready] { opacity: 1; }
+.eh-scene canvas { z-index: -2; }
+.eh-scene .eh-motion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #050407b0, transparent 68%);
+}
+.eh-pause {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff4a;
+  border-radius: 50%;
+  color: #fffaf7;
+  background: #08070acc;
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  right: var(--gutter, 16px);
+  bottom: calc(3vh + 60px);
+  z-index: 1;
+}
+.eh-banner {
+  position: relative;
+  isolation: isolate;
+  height: clamp(110px, 17vh, 152px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #050407 url('/horizon-wide.webp') 76% 46% / cover no-repeat;
+}
+.eh-banner .eh-pause { bottom: 12px; }
+.eh-banner[data-motion=error] { filter: saturate(.35); }
+.eh-banner[data-motion=dragging] { outline: 2px solid #ffb389; }
+.eh-banner[data-motion=success] { outline: 1px solid #ffdeaa; }
+.eh-banner .eh-pause:focus-visible { outline: 2px solid white; }
+@media (max-aspect-ratio: 5/4) {
+  .eh-scene .eh-motion::after { background: linear-gradient(transparent 28%, #05040780 56%, #050407 92%); }
+  .eh-scene .eh-pause { bottom: auto; top: 14%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eh-scene .eh-actions a { transition: translate .18s ease, transform .22s, background .2s, color .2s; }
+  .eh-intro { animation: eh-in .56s ease-out both; }
+  .eh-banner, form:has(> .eh-banner) > :not(.eh-banner) { animation: eh-in .22s ease-out both; }
+  .eh-scene:has(.eh-actions a:active) .eh-motion { filter: brightness(.6); }
+}
+@keyframes eh-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .copy-success-morph polyline { stroke-dasharray: 26; animation: eh-check .32s ease-out; }
+  .eh-compose [role=progressbar]:not([aria-valuenow]) > div { animation: eh-pending 1s alternate infinite ease-in-out; }
+}
+@keyframes eh-check { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes eh-pending { to { transform: translateX(230%); } }
+/* Align the title and the orbit without putting form data inside the canvas. */
+.eh-compose { position: relative; --banner-height: clamp(110px, 17vh, 152px); }
+.eh-compose h1 {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  top: 0;
+  left: 5%;
+  max-width: 48%;
+  height: var(--banner-height);
+  color: #fffaf6;
+  font: 700 clamp(23px, 4vw, 50px)/1 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -.056em;
+}
+.eh-compose .eh-banner { height: var(--banner-height); }
+.eh-compose .eh-banner::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #090509ed, #09050999 36%, transparent 65%);
+}
+.dark body:has(.eh-compose) {
+  --color-secondary: 255 193 158;
+  --color-background: 9 7 12;
+  --color-terminal-bg: 10 8 14;
+  --color-surface-container-low: 24 20 26;
+}
+body:has(.eh-compose) > header { border-bottom-width: 1px; box-shadow: none; }
+@media (max-width: 540px) {
+  .eh-compose .eh-pause { right: 3px; bottom: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eh-compose h1 { animation: eh-in .22s ease-out both; }
 }

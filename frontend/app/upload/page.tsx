@@ -14,10 +14,8 @@ export default async function UploadPage() {
   }
 
   return (
-    <section>
-      <h1 className="font-display text-headline-lg text-secondary mb-6 drop-shadow-[0_0_15px_rgba(76,215,246,0.3)]">
-        {'>'} UPLOAD_FILE.SYS
-      </h1>
+    <section className="eh-compose">
+      <h1>Upload file</h1>
       <FileUploader
         expiryOptions={data.expiry_options}
         visibilities={data.visibilities}

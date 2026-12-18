@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatFileSize } from '@/lib/utils';
 import type { ExpiryOption, UploadResponse } from '@/lib/types';
 import { CopyButton } from '@/components/CopyButton';
+import { Background } from './event-horizon/Background';
 import { presignUpload, registerUploadedFile } from '@/lib/api';
 
 interface FileUploaderProps {
@@ -43,7 +44,7 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   const [password, setPassword] = useState('');
 
   const [status, setStatus] = useState<UploadStatus>('idle');
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState<number>();
   const [uploadSpeed, setUploadSpeed] = useState<string>('');
   const [eta, setEta] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +58,11 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   const isUploading = status === 'uploading';
   const isFormDisabled = isUploading || disabled;
 
-  useEffect(() => () => { xhrRef.current?.abort(); }, []);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; xhrRef.current?.abort(); };
+  }, []);
 
   const selectFile = (selected: File) => {
     setFile(selected);
@@ -86,15 +91,16 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
 
   const handleUpload = () => {
     if (!file || isUploading || file.size > maxFileSize) return;
-    setStatus('uploading'); setProgress(0); setUploadSpeed(''); setEta(''); setError(null); setUploadUrl('');
+    setStatus('uploading'); setProgress(undefined); setUploadSpeed(''); setEta(''); setError(null); setUploadUrl('');
+    setUploadedMd5('');
     uploadStartRef.current = Date.now();
 
     const onProgress = (e: ProgressEvent) => {
-      if (e.lengthComputable) {
-        setProgress(Math.round((e.loaded / e.total) * 100));
+      if (e.lengthComputable && e.total > 0) {
+        setProgress(Math.min(100, Math.floor((e.loaded / e.total) * 100)));
 
         const duration = (Date.now() - uploadStartRef.current) / 1000;
-        if (duration > 0.1) {
+        if (duration > 0.1 && e.loaded > 0) {
           const bps = e.loaded / duration;
           setUploadSpeed(formatFileSize(bps) + '/s');
 
@@ -112,15 +118,31 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
         }
       }
     };
-    const onSuccess = (url: string) => { setUploadUrl(url); setStatus('success'); };
     const onError = (msg: string) => { setError(msg); setStatus('error'); };
+    const onSuccess = (raw: string) => {
+      if (!active.current) return;
+      try {
+        const url = new URL(raw, window.location.origin);
+        if (!/^https?:$/.test(url.protocol) || !/^\/f\/[^/]+$/.test(url.pathname)) {
+          return onError('Invalid file link.');
+        }
+        setUploadUrl(url.href);
+        setStatus('success');
+      } catch { onError('Invalid file link.'); }
+    };
+    const onAbort = () => {
+      xhrRef.current = null;
+      if (active.current) setStatus('idle');
+    };
 
     if (useDirectUpload) {
       presignUpload({
         filename: file.name, size_bytes: file.size, mime_type: file.type || 'application/octet-stream',
         visibility, password: visibility === 'password_protected' ? password : '', expires_in: expiresIn,
       }).then((presignData) => {
+        if (!active.current) return;
         const xhr = new XMLHttpRequest(); xhrRef.current = xhr;
+        xhr.onabort = onAbort;
         xhr.upload.onprogress = onProgress;
         xhr.onload = () => {
           xhrRef.current = null;
@@ -129,15 +151,14 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
             const md5Hash = etag ? etag.replace(/['"]/g, '').toLowerCase() : '';
             if (md5Hash) setUploadedMd5(md5Hash);
 
+            setProgress(100);
             registerUploadedFile({
               slug: presignData.slug, filename: file.name, size_bytes: file.size,
               mime_type: file.type || 'application/octet-stream', storage_key: presignData.storage_key,
               visibility, password: visibility === 'password_protected' ? password : '', expires_in: expiresIn,
               md5_hash: md5Hash,
             }).then((result) => {
-              const origin = typeof window !== 'undefined' ? window.location.origin : '';
-              const rawUrl = result.url ?? '';
-              onSuccess(/^https?:\/\//.test(rawUrl) ? rawUrl : `${origin}${rawUrl}`);
+              onSuccess(result.url);
             }).catch((err) => onError(err.message || 'Registration failed.'));
           } else onError('Failed to upload file to storage.');
         };
@@ -153,6 +174,7 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
       if (visibility === 'password_protected') formData.append('password', password);
 
       const xhr = new XMLHttpRequest(); xhrRef.current = xhr;
+      xhr.onabort = onAbort;
       xhr.upload.onprogress = onProgress;
       xhr.onload = () => {
         xhrRef.current = null;
@@ -160,9 +182,7 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
           try {
             const result: UploadResponse = JSON.parse(xhr.responseText);
             if (result.md5_hash) setUploadedMd5(result.md5_hash);
-            const origin = typeof window !== 'undefined' ? window.location.origin : '';
-            const rawUrl = result.url ?? '';
-            onSuccess(/^https?:\/\//.test(rawUrl) ? rawUrl : `${origin}${rawUrl}`);
+            onSuccess(result.url);
           } catch { onError('Invalid server response.'); }
           return;
         }
@@ -186,6 +206,7 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   if (status === 'success') {
     return (
       <div className="space-y-6">
+        <Background compact state="success" />
         <div className="border-2 border-secondary bg-secondary/10 px-4 py-3">
           <p className="text-sm font-mono text-secondary">✓ FILE UPLOADED SUCCESSFULLY</p>
         </div>
@@ -215,8 +236,11 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
     );
   }
 
+  const motion = isUploading ? (progress === 100 ? 'finalizing' : 'uploading')
+    : isDragging ? 'dragging' : error ? 'error' : 'idle';
   return (
     <div className="space-y-6">
+      <Background compact state={motion} progress={isUploading && progress != null ? progress / 100 : undefined} />
       {disabled && (
         <div className="border-2 border-tertiary bg-surface-container-low px-4 py-3">
           <p className="text-sm font-mono text-tertiary">⚠ FILE UPLOAD SUSPENDED: SYSTEM MAINTENANCE</p>
@@ -304,15 +328,15 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
       {isUploading && (
         <div className="space-y-2" aria-live="polite">
           <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
-            <span className="uppercase">UPLOADING...</span>
+            <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
             <div className="flex items-center gap-3">
               {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
               {eta && <span className="text-on-surface-variant">{eta}</span>}
-              <span className="font-bold text-secondary">{progress}%</span>
+              {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
             </div>
           </div>
           <div className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full bg-secondary transition-[width] duration-150 ease-out" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-secondary transition-[width] duration-150 ease-out" style={{ width: progress == null ? '30%' : `${progress}%` }} />
           </div>
         </div>
       )}

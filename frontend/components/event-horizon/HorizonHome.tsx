@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import type { PasteListResponse } from '@/lib/types';
 import { ThemeToggle } from '../ThemeToggle';
+import { Background } from './Background';
 import { PublicFeed } from './PublicFeed';
 
 export function HorizonHome({ pastes, files }: PasteListResponse) {
   return (
     <div className="horizon">
       <section className="eh-scene" aria-labelledby="eh-title">
+        <Background />
         <nav aria-label="Main navigation">
           <Link className="eh-logo" href="/">
             <svg aria-hidden="true" viewBox="0 0 36 36" width="33" height="33">
