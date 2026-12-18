@@ -1,0 +1,128 @@
+/* Scope layout overrides to the opted-in homepage, including client navigation. */
+body:has(main > .horizon) > :is(header, footer) { display: none; }
+main:has(> .horizon) { max-width: none; padding: 0; }
+.horizon {
+  --space: #050407;
+  --ink: #fffbf7;
+  --muted: #bdb7c5;
+  --signal: #ffbf9f;
+  --line: #ffffff30;
+  --gutter: max(5.5vw, (100% - 1640px) / 2);
+  --technical: var(--font-mono), monospace;
+  background: var(--space);
+  color: var(--ink);
+  font: 16px/1.5 'Helvetica Neue', Arial, sans-serif;
+}
+.horizon :focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+.horizon :is(a, button) { transition: color .2s, background .2s, transform .25s; }
+.horizon :is(a, button):hover { color: var(--signal); }
+.eh-scene {
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: linear-gradient(90deg, #050407aa, transparent 68%),
+    url('/horizon-wide.webp') 76% 46% / cover no-repeat;
+}
+.eh-scene nav, .eh-scene a, .eh-actions, .eh-rail, .eh-feed-heading,
+.horizon form, .eh-filters, .horizon footer { display: flex; align-items: center; }
+.eh-scene nav { min-height: clamp(76px, 10vh, 108px); gap: 32px; font-size: 15px; }
+.eh-scene a { gap: 10px; min-height: 44px; }
+.eh-logo { font-size: 23px; font-weight: 700; letter-spacing: -.06em; margin-right: auto; }
+.eh-scene nav button { background: #08070a99; color: inherit; border: 1px solid var(--line); border-radius: 50%; }
+.eh-intro { align-self: center; padding-block: 48px; }
+.eh-rail, .eh-label, .eh-kind {
+  font: 500 11px/1.5 var(--technical);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.eh-label, .eh-rail > span { display: flex; align-items: center; gap: 14px; }
+.eh-label, .eh-kind { color: var(--signal); }
+.eh-label::before { content: ''; width: 34px; height: 1px; background: currentColor; }
+.eh-intro h1 {
+  font: 700 min(10.45vw, 202px)/1.06 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -.075em;
+  margin: .12em 0 .15em -.055em;
+}
+.eh-intro p { color: #dbd6df; font-size: clamp(17px, 1.45vw, 25px); letter-spacing: -.025em; }
+.eh-actions { margin-top: 36px; gap: 14px; flex-wrap: wrap; }
+.eh-actions a {
+  border-radius: 100px;
+  padding: 0 26px;
+  background: var(--ink);
+  color: var(--space);
+  min-height: 58px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  justify-content: center;
+}
+.eh-actions a + a { color: var(--ink); background: #17121bce; border: 1px solid #ffffff55; }
+.eh-actions a:hover { transform: translateY(-3px); background: var(--signal); color: #090609; }
+.eh-actions svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.eh-rail { justify-content: space-between; color: #d6ced8; padding-bottom: 3vh; }
+.eh-rail a span { font-size: 22px; }
+.eh-rail > span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 12px coral; }
+.horizon #public-feed, .horizon footer { padding: 60px var(--gutter); border-top: 1px solid var(--line); color: var(--muted); }
+.eh-feed-heading, .horizon footer { gap: 24px; flex-wrap: wrap; }
+.eh-feed-heading h2 { font-size: clamp(26px, 3vw, 44px); letter-spacing: -.05em; font-weight: 600; margin-right: auto; color: var(--ink); }
+.horizon form { border-radius: 28px; border: 1px solid var(--line); padding-left: 18px; }
+.horizon form input { background: transparent; color: var(--ink); width: min(54vw, 225px); }
+.horizon form button { width: 44px; height: 44px; }
+.eh-filters { gap: 16px; margin: 18px 0; }
+.eh-filters button { min-height: 44px; min-width: 44px; border-bottom: 2px solid transparent; }
+.eh-filters [aria-pressed=true] { color: var(--signal); border-color: currentColor; }
+.horizon li a { display: grid; grid-template-columns: 60px 1fr 16% 120px auto; gap: 18px; align-items: center; min-height: 74px; border-top: 1px solid var(--line); }
+.eh-name, .eh-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-name { color: var(--ink); text-align: left; }
+.horizon li a:hover .eh-name { color: var(--signal); }
+.eh-meta, .horizon time, .horizon footer { font-size: 14px; }
+.horizon footer p { margin-right: auto; max-width: 62ch; }
+.horizon footer a { padding-block: 12px; }
+:root:not(.dark) .horizon :is(#public-feed, footer) {
+  --ink: #1e151e; --muted: #564d55; --signal: #983a14; --line: #25121738;
+  background: #fffaf6;
+}
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5) {
+  .eh-intro h1 { font-size: 9.2vw; }
+  .eh-scene { background-position: center, 65% 46%; }
+}
+@media (max-aspect-ratio: 5/4) {
+  .eh-scene {
+    background: linear-gradient(transparent 28%, #05040780 56%, #050407 92%),
+      url('/horizon-portrait.webp') 55% 25% / cover no-repeat;
+    min-height: max(100svh, 920px);
+  }
+  .eh-intro { align-self: end; padding: 340px 0 7vh; }
+  .eh-intro h1 { font-size: min(17vw, 140px); }
+}
+@media (max-width: 760px) {
+  .eh-scene { min-height: max(100svh, 680px); }
+  .eh-scene nav { gap: 16px; font-size: 14px; }
+  .eh-scene .eh-repo { display: none; }
+  .eh-logo { font-size: 20px; gap: 5px; }
+  .eh-intro { padding: 240px 0 5vh; }
+  .eh-intro h1 { margin-block: 15px; }
+  .eh-label, .eh-rail { font-size: 10px; letter-spacing: .08em; }
+  .eh-actions { margin-top: 25px; gap: 9px; }
+  .eh-actions a { min-height: 52px; padding: 0 14px; font-size: 14px; gap: 6px; }
+  .eh-actions svg { width: 18px; }
+  .horizon #public-feed, .horizon footer { padding-block: 36px; }
+  .horizon li a { grid-template-columns: 42px minmax(0,1fr) auto; gap: 3px 8px; padding: 14px 0; }
+  .eh-meta { grid-row: 2; grid-column: 2; }
+  .horizon time { grid-row: 2; grid-column: 3; }
+  .horizon li span:last-child { justify-self: end; }
+  .eh-meta, .horizon time { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .eh-intro p { font-size: 15px; }
+  .eh-actions a { padding-inline: 10px; font-size: 13px; }
+  .eh-label { color: #fff2df; text-shadow: 0 1px 4px #050407; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .eh-scene { min-height: 100svh; }
+  .eh-intro { padding-block: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eh-actions a:hover { transform: none; }
+}

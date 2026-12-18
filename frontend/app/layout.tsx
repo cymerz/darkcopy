@@ -4,6 +4,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { NavigationProgress } from '@/components/NavigationProgress';
 import './globals.css';
+import './horizon.css';
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],

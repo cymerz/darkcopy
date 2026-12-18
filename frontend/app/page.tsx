@@ -2,6 +2,7 @@ import { getRecentPastes } from '@/lib/api';
 import { PasteList } from '@/components/PasteList';
 import { FileList } from '@/components/FileList';
 import Link from 'next/link';
+import { HorizonHome } from '@/components/event-horizon/HorizonHome';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,10 @@ export default async function HomePage() {
   } catch (error) {
     console.error('Failed to load paste and file list:', error);
     throw error;
+  }
+
+  if (process.env.EVENT_HORIZON_ENABLED === 'true') {
+    return <HorizonHome pastes={pastes} files={files} />;
   }
 
   return (
