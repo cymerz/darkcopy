@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface NavLink {
@@ -32,6 +32,13 @@ export function Header() {
 
   const closeMenu = () => setIsMenuOpen(false);
   const toggleMenu = () => setIsMenuOpen((open) => !open);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,10 +105,10 @@ export function Header() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search pastes and files"
-                className="h-9 w-32 lg:w-48 border-2 border-surface-variant bg-surface-container-lowest px-2.5 py-1.5 text-xs font-mono text-on-surface placeholder-on-surface-variant focus:border-secondary focus:outline-none transition-colors"
+                className="h-11 w-32 lg:w-48 border-2 border-surface-variant bg-surface-container-lowest px-2.5 py-1.5 text-xs font-mono text-on-surface placeholder-on-surface-variant focus:border-secondary transition-colors"
               />
               <button type="submit" aria-label="Search"
-                className="h-9 border-2 border-l-0 border-surface-variant bg-surface-container-low px-2.5 text-xs font-mono text-on-surface-variant hover:border-secondary hover:text-secondary transition-colors">
+                className="h-11 border-2 border-l-0 border-surface-variant bg-surface-container-low px-2.5 text-xs font-mono text-on-surface-variant hover:border-secondary hover:text-secondary transition-colors">
                 &gt;
               </button>
             </form>
@@ -149,7 +156,7 @@ export function Header() {
         className={`md:hidden absolute top-full left-0 right-0 w-full overflow-hidden border-b-2 border-surface-variant bg-surface-container-low shadow-lg transition-all duration-200 ease-out origin-top ${
           isMenuOpen
             ? 'opacity-100 translate-y-0 scale-y-100 pointer-events-auto'
-            : 'opacity-0 -translate-y-2 scale-y-95 pointer-events-none'
+            : 'opacity-0 -translate-y-2 scale-y-95 pointer-events-none invisible'
         }`}
       >
         <nav className="flex flex-col px-4 sm:px-6 py-4 gap-1.5" aria-label="Mobile navigation">
@@ -161,7 +168,7 @@ export function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search"
-              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-sm font-mono text-on-surface placeholder-on-surface-variant focus:border-secondary focus:outline-none transition-colors"
+              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-sm font-mono text-on-surface placeholder-on-surface-variant focus:border-secondary transition-colors"
             />
             <button type="submit" aria-label="Search"
               className="min-h-[44px] border-2 border-l-0 border-surface-variant bg-surface-container-low px-3 py-2.5 text-sm font-mono text-on-surface-variant hover:border-secondary hover:text-secondary transition-colors">

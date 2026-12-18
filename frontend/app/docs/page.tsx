@@ -131,7 +131,7 @@ const { slug, url } = await res.json();`,
     method: 'GET',
     path: '/api/raw/{slug}',
     title: 'Raw Paste Content',
-    desc: 'Returns the paste content as plain text — ideal for piping into other commands or downloading.',
+    desc: 'Returns the paste content as plain text, ideal for piping into other commands or downloading.',
     responseBody: 'Hello World',
     examples: [
       { label: 'Download to file', code: `curl -o output.txt ${API_DOMAIN}/api/raw/abc12345` },
@@ -180,10 +180,10 @@ const { slug, url } = await res.json();`,
       { name: 'password', type: 'string', required: false, desc: 'Required for password_protected visibility.' },
       { name: 'expires_in', type: 'string', required: false, desc: 'Duration in minutes (e.g. "60") or Go duration (e.g. "1h").' },
     ],
-    responseBody: `// Server proxy — CLI clients (curl/wget) by default:
+    responseBody: `// Server proxy: CLI clients (curl/wget) by default:
 ${API_DOMAIN}/f/file456
 
-// Server proxy — JSON/API clients (Accept: application/json):
+// Server proxy: JSON/API clients (Accept: application/json):
 {
   "success": true,
   "slug": "file456",
@@ -192,14 +192,14 @@ ${API_DOMAIN}/f/file456
   "md5_hash": "d41d8cd98f00b204e9800998ecf8427e"
 }
 
-// Direct S3 — Step 1: POST /api/upload/presign response:
+// Direct S3, step 1: POST /api/upload/presign response:
 {
   "slug": "file456",
   "storage_key": "uploads/file456/screenshot.png",
   "upload_url": "https://s3.example.com/uploads/file456/screenshot.png?X-Amz-..."
 }
 
-// Direct S3 — Step 3: POST /api/upload/register response:
+// Direct S3, step 3: POST /api/upload/register response:
 {
   "success": true,
   "slug": "file456",
@@ -208,11 +208,11 @@ ${API_DOMAIN}/f/file456
 }`,
     examples: [
       { label: 'Server proxy (cURL)', code: `curl -F "file=@screenshot.png" -F "expires_in=60" ${API_DOMAIN}/api/upload` },
-      { label: 'Direct S3 — Step 1: Presign', code: `curl -s -X POST ${API_DOMAIN}/api/upload/presign \\
+      { label: 'Direct S3, step 1: Presign', code: `curl -s -X POST ${API_DOMAIN}/api/upload/presign \\
   -H "Content-Type: application/json" \\
   -d '{"filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","visibility":"public","expires_in":"60"}'` },
-      { label: 'Direct S3 — Step 2: Upload to S3', code: `curl -X PUT --data-binary @screenshot.png "$UPLOAD_URL"` },
-      { label: 'Direct S3 — Step 3: Register', code: `curl -s -X POST ${API_DOMAIN}/api/upload/register \\
+      { label: 'Direct S3, step 2: Upload to S3', code: `curl -X PUT --data-binary @screenshot.png "$UPLOAD_URL"` },
+      { label: 'Direct S3, step 3: Register', code: `curl -s -X POST ${API_DOMAIN}/api/upload/register \\
   -H "Content-Type: application/json" \\
   -d '{"slug":"file456","filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","storage_key":"uploads/file456/screenshot.png","visibility":"public","expires_in":"60","md5_hash":"d41d8cd98f00b204e9800998ecf8427e"}'` },
     ],
@@ -317,7 +317,7 @@ function ParamTable({ rows, showType = true }: { rows: Param[]; showType?: boole
                     YES
                   </span>
                 ) : (
-                  <span className="text-outline text-[10px]">—</span>
+                  <span className="text-outline text-[10px]">NO</span>
                 )}
               </td>
               <td className="px-4 py-2.5 text-on-surface-variant leading-relaxed">{p.desc}</td>
@@ -379,7 +379,7 @@ export default function DocsPage() {
                   <button
                     key={item.id}
                     onClick={() => setActiveId(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left font-mono text-xs transition-colors border-l-4 border-solid min-h-[44px] focus:outline-none ${index > 0 ? 'border-t-2 border-t-surface-variant' : ''
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-left font-mono text-xs transition-colors border-l-4 border-solid min-h-[44px] ${index > 0 ? 'border-t-2 border-t-surface-variant' : ''
                       } ${isActive
                         ? 'border-l-secondary bg-surface-container-low text-secondary font-bold'
                         : 'border-l-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
@@ -481,7 +481,7 @@ export default function DocsPage() {
                     <li>Content is encrypted with AES-GCM + random IV</li>
                     <li>Ciphertext is submitted with <code className="text-hot-pink">is_encrypted: true</code></li>
                     <li>The raw key is base64url-encoded and appended as a URL hash: <code className="text-success-green">#key=...</code></li>
-                    <li>Hash fragments are <strong className="text-on-surface">never sent in HTTP requests</strong> — the server only stores ciphertext</li>
+                    <li>Hash fragments are <strong className="text-on-surface">never sent in HTTP requests</strong>, the server only stores ciphertext</li>
                   </ol>
                 </div>
               </div>

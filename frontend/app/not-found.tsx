@@ -9,7 +9,7 @@ import { ErrorDisplay } from '@/components/ErrorDisplay';
  * navigational link, so it intentionally omits the `'use client'` directive.
  *
  * Per Req 7.1 it shows the title "Not Found", an illustrative icon, and a
- * "Kembali ke Home" action. The dark-themed presentation is provided by the
+ * "Back to Home" action. The dark-themed presentation is provided by the
  * shared {@link ErrorDisplay} component (Req 7.5).
  */
 export default function NotFound() {
@@ -33,7 +33,7 @@ export default function NotFound() {
           <line x1="8" y1="11" x2="14" y2="11" />
         </svg>
       }
-      action={{ label: 'Kembali ke Home', href: '/' }}
+      action={{ label: 'Back to Home', href: '/' }}
     />
   );
 }

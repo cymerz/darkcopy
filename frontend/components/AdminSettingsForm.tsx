@@ -17,7 +17,7 @@ const MB = 1024 * 1024;
 const INPUT_CLASS =
   'w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 ' +
   'text-on-surface placeholder-on-surface-variant font-mono text-sm transition-colors ' +
-  'focus:border-secondary focus:outline-none focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60';
+  'focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60';
 
 function bytesToMB(bytes: number): string {
   return (bytes / MB).toFixed(bytes % MB === 0 ? 0 : 2);
@@ -86,7 +86,7 @@ function ExpiryListEditor({
                 type="button"
                 onClick={() => remove(i)}
                 disabled={disabled}
-                className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center border-2 border-danger-red/40 px-3 py-1.5 text-sm font-mono text-danger-red transition-colors hover:bg-danger-red/20 disabled:opacity-60"
+                className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center border-2 border-danger-red/40 px-3 py-1.5 text-sm font-mono text-danger-red transition-colors hover:bg-danger-red/20 disabled:opacity-60"
               >
                 Remove
               </button>
@@ -98,7 +98,7 @@ function ExpiryListEditor({
         type="button"
         onClick={add}
         disabled={disabled}
-        className="inline-flex min-h-[40px] items-center border-2 border-surface-variant bg-surface-container-lowest px-4 py-2 text-sm font-mono text-on-surface transition-colors hover:border-secondary hover:text-secondary disabled:opacity-60"
+        className="inline-flex min-h-[44px] items-center border-2 border-surface-variant bg-surface-container-lowest px-4 py-2 text-sm font-mono text-on-surface transition-colors hover:border-secondary hover:text-secondary disabled:opacity-60"
       >
         + Add Option
       </button>
@@ -419,7 +419,7 @@ export function AdminSettingsForm({
       <button
         type="submit"
         disabled={saving}
-        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-secondary bg-secondary px-6 py-2.5 font-mono font-bold text-black uppercase tracking-wider shadow-[0_0_10px_rgba(76,215,246,0.3)] transition-all hover:shadow-[0_0_20px_rgba(76,215,246,0.5)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-secondary bg-secondary px-6 py-2.5 font-mono font-bold text-on-fill uppercase tracking-wider shadow-[0_0_10px_rgba(76,215,246,0.3)] transition-all hover:shadow-[0_0_20px_rgba(76,215,246,0.5)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {saving ? 'Saving...' : 'Save Settings'}
       </button>

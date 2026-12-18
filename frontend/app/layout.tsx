@@ -18,8 +18,8 @@ const anybody = Anybody({
 });
 
 export const metadata: Metadata = {
-  title: 'DarkCopy',
-  description: 'Platform berbagi teks dan file dengan tema gelap',
+  title: { default: 'DarkCopy', template: '%s | DarkCopy' },
+  description: 'Share text and files anonymously, with automatic expiry and password protection.',
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={`${jetbrainsMono.variable} ${anybody.variable} dark overflow-x-hidden`} suppressHydrationWarning>
+    <html lang="en" className={`${jetbrainsMono.variable} ${anybody.variable} dark overflow-x-hidden`} suppressHydrationWarning>
       <head>
         {/* Prevent FOUC */}
         <script

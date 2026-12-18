@@ -1,3 +1,5 @@
+export const metadata = { title: 'Terms of Service' };
+
 export default function TosPage() {
   return (
     <section className="max-w-3xl mx-auto space-y-8 py-6">

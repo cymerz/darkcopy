@@ -25,7 +25,7 @@ const VISIBILITY_OPTIONS: { value: Visibility; label: string }[] = [
 const FIELD_CLASS =
   'w-full max-w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 ' +
   'text-on-surface placeholder-on-surface-variant font-mono text-sm transition-colors ' +
-  'focus:border-secondary focus:outline-none focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60';
+  'focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60';
 
 function resolveSlug(result: { slug?: string; url?: string }): string | null {
   if (result.slug && result.slug.trim()) return result.slug.trim();
@@ -149,12 +149,12 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <input type="text" readOnly value={createdURL}
               onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary focus:outline-none" />
+              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary" />
             <CopyButton content={createdURL} />
           </div>
         </div>
         <button type="button" onClick={() => setCreatedURL(null)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black active:translate-y-[2px]">
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]">
           {'>'} CREATE ANOTHER
         </button>
       </div>
@@ -165,7 +165,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
       {disabled && (
         <div className="border-2 border-tertiary bg-surface-container-low px-4 py-3">
-          <p className="text-sm font-mono text-tertiary">⚠ PASTE CREATION SUSPENDED — SYSTEM MAINTENANCE</p>
+          <p className="text-sm font-mono text-tertiary">⚠ PASTE CREATION SUSPENDED: SYSTEM MAINTENANCE</p>
         </div>
       )}
 
@@ -202,7 +202,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
             spellCheck={false}
             rows={14}
             disabled={isFormDisabled}
-            className="min-h-[280px] flex-1 resize-y bg-transparent px-3 py-3 font-mono text-sm leading-6 text-on-surface placeholder-on-surface-variant focus:outline-none disabled:cursor-not-allowed"
+            className="min-h-[280px] flex-1 resize-y bg-transparent px-3 py-3 font-mono text-sm leading-6 text-on-surface placeholder-on-surface-variant disabled:cursor-not-allowed"
           />
         </div>
       </div>
@@ -238,7 +238,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
             <input type="text" id="custom_slug" name="custom_slug" value={customSlug}
               onChange={(e) => setCustomSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
               placeholder="custom-slug" disabled={isFormDisabled}
-              className="min-h-[44px] min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant font-mono focus:outline-none disabled:cursor-not-allowed" />
+              className="min-h-[44px] min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-on-surface placeholder-on-surface-variant font-mono disabled:cursor-not-allowed" />
           </div>
           <p className="text-xs text-outline font-mono">Only lowercase letters, numbers, hyphens. Leave empty for auto-slug.</p>
         </div>
@@ -330,7 +330,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
       {/* Submit */}
       <div>
         <button type="submit" disabled={isFormDisabled}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting && (
             <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">

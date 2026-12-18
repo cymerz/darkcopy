@@ -33,13 +33,13 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <Link
             href="/new"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2.5 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2.5 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px]"
           >
             {'>'} CREATE PASTE
           </Link>
           <Link
             href="/upload"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2.5 border-2 border-hot-pink text-hot-pink px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-hot-pink hover:text-black hover:shadow-[0_0_20px_rgba(244,114,182,0.4)] active:translate-y-[2px]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2.5 border-2 border-hot-pink text-hot-pink px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-hot-pink hover:text-on-fill hover:shadow-[0_0_20px_rgba(244,114,182,0.4)] active:translate-y-[2px]"
           >
             {'>'} UPLOAD FILE
           </Link>

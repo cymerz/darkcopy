@@ -1,4 +1,5 @@
 import { searchPastes, searchFiles } from '@/lib/api';
+export const metadata = { title: 'Search' };
 
 export const dynamic = 'force-dynamic';
 

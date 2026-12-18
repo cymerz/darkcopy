@@ -36,7 +36,7 @@ export function ErrorDisplay({ title, message, icon, action }: ErrorDisplayProps
         </div>
         {action && (
           <Link href={action.href}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-5 py-2.5 text-sm font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-black">
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-5 py-2.5 text-sm font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-on-fill">
             {'>'} {action.label}
           </Link>
         )}

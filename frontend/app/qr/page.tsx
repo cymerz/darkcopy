@@ -102,7 +102,7 @@ function QRGeneratorContent() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="https://example.com/..."
-            className="w-full bg-terminal-bg border-2 border-surface-variant px-4 py-2.5 font-mono text-sm text-on-surface focus:border-secondary focus:outline-none transition-colors"
+            className="w-full bg-terminal-bg border-2 border-surface-variant px-4 py-2.5 font-mono text-sm text-on-surface focus:border-secondary transition-colors"
           />
         </div>
 
@@ -132,7 +132,7 @@ function QRGeneratorContent() {
             type="button"
             onClick={handleDownload}
             disabled={!text.trim() || !!error}
-            className="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-black hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             DOWNLOAD QR CODE
           </button>

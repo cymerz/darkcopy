@@ -20,6 +20,7 @@
 // this async Server Component.
 
 import { PasswordGate } from '@/components/PasswordGate';
+export const metadata = { title: 'Unlock File' };
 
 export default async function FileUnlockPage({
   params,
