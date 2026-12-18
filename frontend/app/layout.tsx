@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { NavigationProgress } from '@/components/NavigationProgress';
 import './globals.css';
 import './horizon.css';
+import './composer.css';
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],

@@ -1,0 +1,153 @@
+/* The native dialog is in the top layer; the home and its scroll position stay mounted. */
+html:has(.eh-dialog[open]), body:has(.eh-dialog[open]) { overflow: hidden; }
+.eh-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  width: min(1100px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  color: inherit;
+  background: transparent;
+  box-shadow: 0 32px 112px #000a;
+  overscroll-behavior: contain;
+}
+.eh-dialog::backdrop { background: #06030996; backdrop-filter: blur(14px); }
+.eh-dialog-inner { position: relative; }
+.eh-close {
+  position: absolute; right: 18px; top: 18px; z-index: 3;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid #ffffff40; border-radius: 50%; color: #fff; background: #08070bad;
+}
+.eh-close:hover { background: #ffffff35; }
+.eh-compose {
+  --dc-base: #faf7f4;
+  --dc-field: #fff;
+  --dc-ink: #20181a;
+  --dc-dim: #685c60;
+  --dc-line: #dddad7;
+  --dc-mark: #863909;
+  --dc-tint: #ffefe5;
+  --dc-mono: var(--font-mono), monospace;
+  --banner-height: clamp(100px, 15dvh, 132px);
+  font: 15px/1.45 'Helvetica Neue', Arial, sans-serif;
+  color: var(--dc-ink);
+  background: var(--dc-base);
+  border: 1px solid var(--dc-line);
+  border-radius: 24px;
+  overflow: hidden;
+  color-scheme: light;
+}
+.dark .eh-compose {
+  --dc-base: #141116;
+  --dc-field: #0c0a0f;
+  --dc-ink: #fff8f5;
+  --dc-dim: #b7afb9;
+  --dc-line: #39333c;
+  --dc-mark: #ffbf9c;
+  --dc-tint: #36251f;
+  color-scheme: dark;
+}
+.eh-compose .eh-banner { border-radius: 0; border-bottom: 1px solid var(--dc-line); }
+.eh-compose .eh-pause { top: 17px; right: 17px; }
+.eh-dialog .eh-pause { right: 71px; }
+.eh-compose h1 { left: 3%; font-size: clamp(28px, 3vw, 44px); }
+.eh-compose h1::after { content: '_'; color: #ffbc94; }
+.dc-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(310px,32%); gap: 30px; padding: 28px; }
+.dc-workspace > *, .dc-field, .dc-access { min-width: 0; }
+.dc-workspace :is(input,textarea,select,button) { font: inherit; color: inherit; }
+.dc-workspace :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--dc-mark); outline-offset: 1px; }
+.dc-workspace button { min-height: 44px; transition: background .18s, color .18s, transform .18s; }
+.dc-workspace button:active:not(:disabled) { transform: scale(.985); }
+.dc-workspace :disabled { opacity: .56; }
+.dc-editor, .dc-drop-pane {
+  display: flex; flex-direction: column; background: var(--dc-field);
+  border: 1px solid var(--dc-line); border-radius: 16px; overflow: hidden;
+}
+.dc-tools, .dc-status, .dc-file-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; }
+.dc-tools { border-bottom: 1px solid var(--dc-line); }
+.dc-tools input { min-width: 0; flex: 1; font-weight: 600; font-size: 18px; background: none; letter-spacing: -.04em; height: 44px; }
+.dc-tools select { border-radius: 8px; max-width: 42%; background: var(--dc-base); height: 44px; padding-inline: 9px; font-size: 13px; }
+.dc-code { display: flex; flex: 1; position: relative; min-height: 255px; }
+.dc-code textarea, .dc-gutter { font: 14px/24px var(--dc-mono); padding: 18px 12px; }
+.dc-gutter { position: absolute; inset: 0 auto 0 0; text-align: right; user-select: none; overflow: hidden; width: 60px; color: var(--dc-dim); border-right: 1px solid var(--dc-line); }
+.dc-code textarea { flex: 1; margin-left: 60px; min-width: 0; background: transparent; resize: none; caret-color: var(--dc-mark); tab-size: 2; }
+.dc-code textarea:focus-visible { outline: 0; }
+.dc-editor:focus-within { border-color: var(--dc-mark); }
+.dc-status { min-height: 44px; font: 12px var(--dc-mono); color: var(--dc-dim); border-top: 1px solid var(--dc-line); }
+.dc-settings { display: flex; flex-direction: column; gap: 16px; }
+.dc-settings h2 { font-size: 20px; letter-spacing: -.045em; font-weight: 600; }
+.dc-field, .dc-access legend { font-size: 14px; font-weight: 500; }
+.dc-field { display: grid; gap: 6px; }
+.dc-field select, .dc-field > input, .dc-slug {
+  background: var(--dc-field); color: var(--dc-ink); border: 1px solid var(--dc-line);
+  border-radius: 10px; height: 44px; padding-inline: 12px; width: 100%; min-width: 0;
+}
+.dc-slug { display: flex; align-items: center; gap: 4px; font: 12px var(--dc-mono); }
+.dc-slug span { max-width: 60%; color: var(--dc-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-slug input { background: none; min-width: 0; flex: 1; height: 38px; }
+.dc-access > div { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.dc-access label {
+  display: grid; position: relative; place-items: center; flex: 1;
+  min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--dc-line);
+  font-size: 13px; text-transform: capitalize; color: var(--dc-dim); cursor: pointer;
+}
+.dc-access label:has(:checked) { border-color: var(--dc-mark); color: var(--dc-mark); background: var(--dc-tint); }
+.dc-access label:has(:focus-visible) { outline: 2px solid var(--dc-mark); outline-offset: 1px; }
+.dc-access input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.dc-access p, .dc-drop span { color: var(--dc-dim); font-size: 13px; }
+.dc-switches label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; font-size: 14px; }
+.dc-switches input {
+  appearance: none; width: 38px; height: 22px; padding: 3px; border-radius: 18px;
+  cursor: pointer; background: var(--dc-line); transition: background .2s;
+}
+.dc-switches input::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--dc-ink); transition: transform .2s; }
+.dc-switches input:checked { background: var(--dc-mark); }
+.dc-switches input:checked::before { background: var(--dc-field); transform: translateX(16px); }
+.dc-settings .dc-primary {
+  display: flex; justify-content: center; align-items: center; gap: 14px;
+  margin-top: auto; background: var(--dc-mark); color: var(--dc-field);
+  min-height: 52px; font-size: 16px; font-weight: 600; border-radius: 12px;
+}
+.dc-primary span { font-size: 20px; }
+.dc-primary:hover:not(:disabled) { background: var(--dc-ink); }
+.dc-settings [role=alert] { font-size: 14px; color: rgb(var(--color-error)); overflow-wrap: anywhere; }
+.dc-drop-pane { padding: 14px; }
+.dc-drop-pane .dc-drop {
+  min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; flex: 1; border: 1px dashed var(--dc-dim); border-radius: 12px; padding: 18px;
+}
+.dc-drop > * { pointer-events: none; }
+.dc-drop svg { color: var(--dc-mark); }
+.dc-drop strong { max-width: 100%; overflow-wrap: anywhere; font-size: 22px; letter-spacing: -.04em; }
+.dc-drop:hover:not(:disabled), .dc-drop[data-dragging=true] { background: var(--dc-tint); border-color: var(--dc-mark); }
+.dc-file-actions { justify-content: center; padding-bottom: 0; flex-wrap: wrap; }
+.dc-file-actions button { padding: 0 16px; color: var(--dc-mark); background: var(--dc-tint); border-radius: 30px; }
+.dc-file-actions button + button { background: transparent; color: var(--dc-dim); }
+.eh-compose > .space-y-6 > :not(.eh-banner) { margin: 20px; border-radius: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .eh-dialog[open] { animation: eh-in .23s ease-out; }
+  .eh-dialog[open]::backdrop { animation: dc-fade .23s ease-out; }
+}
+@keyframes dc-fade { from { opacity: 0; } }
+@media (max-width: 860px) {
+  .eh-dialog { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .eh-dialog .eh-compose { min-height: 100dvh; border-radius: 0; border: 0; }
+  .dc-workspace { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 18px; }
+  .dc-code { min-height: clamp(210px, 32dvh, 360px); }
+  .dc-tools, .dc-status { padding: 6px 12px; }
+  .dc-code textarea { margin-left: 40px; font-size: 16px; }
+  .dc-gutter { width: 40px; padding-inline: 6px; font-size: 12px; }
+  .eh-compose h1 { left: 18px; font-size: clamp(22px, 6vw, 32px); }
+  .eh-compose { --banner-height: 100px; }
+  .eh-close { top: 12px; right: 12px; }
+  .eh-dialog .eh-pause { top: 11px; right: 64px; }
+  .dc-file-actions { gap: 4px; padding-inline: 0; }
+  .dc-file-actions button { padding-inline: 10px; font-size: 14px; }
+  .dc-status { font-size: 11px; }
+  .dc-tools input { font-size: 16px; }
+  .dc-slug { font-size: 11px; }
+}

@@ -41,6 +41,14 @@ describe('visibilityLabel', () => {
 });
 
 describe('FileUploader', () => {
+  it('can remove the selected draft file before transfer', () => {
+    const {container} = renderUploader();
+    fireEvent.drop(screen.getByLabelText(/Upload zone/), {dataTransfer: {files: [new File(['data'], 'note.txt')]}});
+    expect(container.querySelector('[data-draft=true]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Remove file'}));
+    expect(screen.queryByText('note.txt')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-draft=true]')).toBeNull();
+  });
   it('does not pulse on successful S3 transfer if registration fails', async () => {
     const xhr = new XMLHttpRequest();
     const send = jest.spyOn(xhr, 'send').mockImplementation(() => {});
@@ -52,7 +60,7 @@ describe('FileUploader', () => {
     try {
       const { container } = render(<FileUploader useDirectUpload expiryOptions={EXPIRY_OPTIONS} visibilities={VISIBILITIES} />);
       fireEvent.drop(screen.getByLabelText(/Upload zone/), { dataTransfer: { files: [new File(['abc'], 'x.txt')] } });
-      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
       await waitFor(() => expect(send).toHaveBeenCalled());
       Object.defineProperty(xhr, 'status', {value: 204});
       act(() => { xhr.dispatchEvent(new Event('load')); });
@@ -62,27 +70,27 @@ describe('FileUploader', () => {
       expect(container.querySelector('[data-motion=success]')).toBeNull();
     } finally { jest.restoreAllMocks(); }
   });
-  it('renders the drop zone, "SELECT FILE FROM SYSTEM" button, expiry, and visibility controls', () => {
+  it('renders the drop zone, "Choose file" button, expiry, and visibility controls', () => {
     renderUploader();
-    expect(screen.getByText(/DRAG FILE HERE OR TAP TO SELECT/)).toBeInTheDocument();
+    expect(screen.getByText(/Drop a file here/)).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '[ SELECT FILE FROM SYSTEM ]' }),
+      screen.getByRole('button', { name: 'Choose file' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('EXPIRED_IN')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expires in')).toBeInTheDocument();
     expect(screen.getByLabelText('PUBLIC')).toBeInTheDocument();
     expect(screen.getByLabelText('UNLISTED')).toBeInTheDocument();
     expect(screen.getByLabelText('PROTECTED')).toBeInTheDocument();
   });
 
-  it('shows "RELEASE FILE HERE" on dragover (Req 5.3)', () => {
+  it('shows "Release file here" on dragover (Req 5.3)', () => {
     renderUploader();
     const dropZone = screen.getByLabelText(/Upload zone/);
     fireEvent.dragOver(dropZone);
     expect(document.querySelector('[data-motion=dragging]')).toBeInTheDocument();
-    expect(screen.getByText('RELEASE FILE HERE')).toBeInTheDocument();
+    expect(screen.getByText('Release file here')).toBeInTheDocument();
 
     fireEvent.dragLeave(dropZone);
-    expect(screen.queryByText('RELEASE FILE HERE')).not.toBeInTheDocument();
+    expect(screen.queryByText('Release file here')).not.toBeInTheDocument();
   });
 
   it('displays file name and formatted size after a drop (Req 5.4)', () => {
@@ -105,10 +113,10 @@ describe('FileUploader', () => {
 
   it('reveals the password field only for password_protected (Req 5.5)', () => {
     renderUploader();
-    expect(screen.queryByLabelText('PASSWORD')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('PROTECTED'));
-    expect(screen.getByLabelText('PASSWORD')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
   it('uploads via XMLHttpRequest and shows a copyable URL on 201 (Req 5.6, 5.8)', async () => {
@@ -143,7 +151,7 @@ describe('FileUploader', () => {
       const file = new File(['hello'], 'note.txt', { type: 'text/plain' });
       fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
 
-      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
 
       expect(openMock).toHaveBeenCalledWith('POST', '/api/upload');
       expect(setRequestHeaderMock).toHaveBeenCalledWith(
@@ -196,7 +204,7 @@ describe('FileUploader', () => {
     try {
       renderUploader();
       fireEvent.drop(screen.getByLabelText(/Upload zone/), { dataTransfer: { files: [new File(['abc'], 'x.txt')] } });
-      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
       const motion = () => document.querySelector('.eh-banner');
       expect(motion()).toHaveAttribute('data-motion', 'uploading');
       expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
@@ -240,7 +248,7 @@ describe('FileUploader', () => {
         type: 'application/octet-stream',
       });
       fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
-      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
 
       const xhr = MockXHR.instances[0];
       xhr.status = 413;
@@ -282,7 +290,7 @@ describe('FileUploader', () => {
       const dropZone = screen.getByLabelText(/Upload zone/);
       const file = new File(['x'], 'x.txt', { type: 'text/plain' });
       fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
-      fireEvent.click(screen.getByRole('button', { name: '> UPLOAD' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
 
       const xhr = MockXHR.instances[0];
       xhr.status = 400;

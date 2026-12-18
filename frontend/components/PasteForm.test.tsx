@@ -4,6 +4,8 @@
 // components/PasteForm.test.tsx
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { useSearchParams } from 'next/navigation';
+import { stageFork } from './event-horizon/fork';
 import { PasteForm } from './PasteForm';
 import type { ExpiryOption, Language } from '@/lib/types';
 import { APIError } from '@/lib/types';
@@ -13,7 +15,7 @@ import { APIError } from '@/lib/types';
 const pushMock = jest.fn();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: pushMock }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: jest.fn(() => new URLSearchParams()),
 }));
 
 const createPasteMock = jest.fn();
@@ -47,13 +49,53 @@ beforeEach(() => {
 // --- Tests -----------------------------------------------------------------
 
 describe('PasteForm', () => {
+  it('consumes a fork once without storing its contents in the browser', () => {
+    const params = jest.mocked(useSearchParams);
+    params.mockReturnValue(new URLSearchParams('fork=1') as ReturnType<typeof useSearchParams>);
+    stageFork({content: 'fork content', language: 'go', title: 'fork title'});
+    const first = render(<PasteForm languages={LANGUAGES} expiryOptions={EXPIRY_OPTIONS} />, {
+      reactStrictMode: true,
+    });
+    expect(screen.getByLabelText('Content')).toHaveValue('fork content');
+    expect(screen.getByLabelText('Language')).toHaveValue('go');
+    expect(screen.getByLabelText('Paste title')).toHaveValue('fork title');
+    expect(sessionStorage.getItem('fork_data')).toBeNull();
+    first.unmount();
+    renderForm();
+    expect(screen.getByLabelText('Content')).toHaveValue('');
+    params.mockReset();
+  });
+
+  it('returns a one-read link without opening it, and normalizes the custom slug', async () => {
+    createPasteMock.mockResolvedValue({ slug: 'my-link', url: '/my-link' });
+    renderForm();
+    fireEvent.change(screen.getByLabelText('Content'), { target: { value: 'once' } });
+    fireEvent.change(screen.getByLabelText(/Custom link/), {target: {value: 'My-Link!'}});
+    fireEvent.click(screen.getByLabelText('Burn after reading'));
+    fireEvent.click(screen.getByRole('button', {name: 'Create paste'}));
+    expect(await screen.findByDisplayValue(`${window.location.origin}/my-link`)).toBeVisible();
+    expect(pushMock).not.toHaveBeenCalled();
+    const fields = createPasteMock.mock.calls[0][0];
+    expect(fields.get('burn_after_read')).toBe('true');
+    expect(fields.get('custom_slug')).toBe('my-link');
+  });
+  it('marks drafts and reports only counts while editing multiline text', () => {
+    const {container} = renderForm();
+    const content = screen.getByLabelText(/Content/);
+    expect(container.querySelector('[data-draft=true]')).toBeNull();
+    fireEvent.change(content, {target: {value: 'alpha\nbeta'}});
+    expect(container.querySelector('[data-draft=true]')).toBeInTheDocument();
+    expect(screen.getByText('2 lines · 10 characters')).toBeVisible();
+    fireEvent.change(content, {target: {value: ''}});
+    expect(container.querySelector('[data-draft=true]')).toBeNull();
+  });
   it('shows an anonymous composing state and only pulses after a valid response', async () => {
     createPasteMock.mockResolvedValue({ slug: 'test', url: '/test' });
     const { container } = renderForm();
     const state = () => container.querySelector('[data-motion]')?.getAttribute('data-motion');
     expect(state()).toBe('composing');
-    fireEvent.change(screen.getByLabelText(/CONTENT/), { target: { value: 'private text' } });
-    fireEvent.submit(screen.getByRole('button', { name: /> CREATE PASTE/ }));
+    fireEvent.change(screen.getByLabelText(/Content/), { target: { value: 'private text' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Create paste/ }));
     expect(state()).toBe('finalizing');
     await waitFor(() => expect(state()).toBe('success'));
     expect(pushMock).toHaveBeenCalledWith('/test');
@@ -62,10 +104,10 @@ describe('PasteForm', () => {
 
   it('renders content, title, language, expiry, and visibility controls', () => {
     renderForm();
-    expect(screen.getByLabelText(/CONTENT/)).toBeRequired();
-    expect(screen.getByLabelText(/PASTE_TITLE/)).toBeInTheDocument();
-    expect(screen.getByLabelText('LANGUAGE_SPEC')).toBeInTheDocument();
-    expect(screen.getByLabelText('EXPIRED_IN')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Content/)).toBeRequired();
+    expect(screen.getByLabelText(/Paste title/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Language')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expires in')).toBeInTheDocument();
     expect(screen.getByLabelText('PUBLIC')).toBeInTheDocument();
     expect(screen.getByLabelText('UNLISTED')).toBeInTheDocument();
     expect(screen.getByLabelText('PROTECTED')).toBeInTheDocument();
@@ -73,15 +115,15 @@ describe('PasteForm', () => {
 
   it('hides the password field until password_protected is selected (Req 2.3)', () => {
     renderForm();
-    expect(screen.queryByLabelText('PASSWORD')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('PROTECTED'));
-    expect(screen.getByLabelText('PASSWORD')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
   it('renders a line number for each content line (Req 2.7)', () => {
     renderForm();
-    const textarea = screen.getByLabelText(/CONTENT/);
+    const textarea = screen.getByLabelText(/Content/);
     fireEvent.change(textarea, { target: { value: 'line1\nline2\nline3' } });
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
@@ -92,20 +134,20 @@ describe('PasteForm', () => {
     createPasteMock.mockResolvedValue({ slug: 'abc123', url: '/abc123' });
     renderForm();
 
-    fireEvent.change(screen.getByLabelText(/CONTENT/), {
+    fireEvent.change(screen.getByLabelText(/Content/), {
       target: { value: 'hello world' },
     });
-    fireEvent.change(screen.getByLabelText(/PASTE_TITLE/), {
+    fireEvent.change(screen.getByLabelText(/Paste title/), {
       target: { value: 'My Title' },
     });
-    fireEvent.change(screen.getByLabelText('LANGUAGE_SPEC'), {
+    fireEvent.change(screen.getByLabelText('Language'), {
       target: { value: 'go' },
     });
-    fireEvent.change(screen.getByLabelText('EXPIRED_IN'), {
+    fireEvent.change(screen.getByLabelText('Expires in'), {
       target: { value: '1440' },
     });
 
-    fireEvent.submit(screen.getByRole('button', { name: /> CREATE PASTE/ }));
+    fireEvent.submit(screen.getByRole('button', { name: /Create paste/ }));
 
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/abc123'));
 
@@ -123,15 +165,15 @@ describe('PasteForm', () => {
     createPasteMock.mockResolvedValue({ slug: 'pw1', url: '/pw1' });
     renderForm();
 
-    fireEvent.change(screen.getByLabelText(/CONTENT/), {
+    fireEvent.change(screen.getByLabelText(/Content/), {
       target: { value: 'secret' },
     });
     fireEvent.click(screen.getByLabelText('PROTECTED'));
-    fireEvent.change(screen.getByLabelText('PASSWORD'), {
+    fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 's3cr3t' },
     });
 
-    fireEvent.submit(screen.getByRole('button', { name: /> CREATE PASTE/ }));
+    fireEvent.submit(screen.getByRole('button', { name: /Create paste/ }));
 
     await waitFor(() => expect(createPasteMock).toHaveBeenCalled());
     const formData = createPasteMock.mock.calls[0][0] as FormData;
@@ -145,10 +187,10 @@ describe('PasteForm', () => {
     );
     renderForm();
 
-    const textarea = screen.getByLabelText(/CONTENT/) as HTMLTextAreaElement;
+    const textarea = screen.getByLabelText(/Content/) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: 'keep me' } });
 
-    fireEvent.submit(screen.getByRole('button', { name: /> CREATE PASTE/ }));
+    fireEvent.submit(screen.getByRole('button', { name: /Create paste/ }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Content cannot be empty',

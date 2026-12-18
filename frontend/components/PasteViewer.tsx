@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { default as DOMPurifyType } from 'dompurify';
 import { CopyButton } from '@/components/CopyButton';
 import { CountdownTimer } from '@/components/CountdownTimer';
+import { stageFork } from './event-horizon/fork';
 import { Expiry } from './event-horizon/Expiry';
 import { ReportButton } from '@/components/ReportButton';
 import { forkPaste, getPaste } from '@/lib/api';
@@ -131,7 +132,7 @@ function ActivePaste({ paste }: PasteViewerProps) {
     setIsForking(true);
     try {
       const data = await forkPaste(paste.slug);
-      sessionStorage.setItem('fork_data', JSON.stringify(data));
+      stageFork(data);
       router.push('/new?fork=1');
     } catch (err) {
       const msg = err instanceof APIError ? err.message : 'Failed to load paste for forking';

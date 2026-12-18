@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ShareSettings } from './event-horizon/ShareSettings';
+import { useDraftGuard } from './event-horizon/useDraftGuard';
 import { formatFileSize } from '@/lib/utils';
 import type { ExpiryOption, UploadResponse } from '@/lib/types';
 import { CopyButton } from '@/components/CopyButton';
@@ -26,11 +28,6 @@ const VISIBILITY_LABELS: Record<string, string> = {
 export function visibilityLabel(value: string): string {
   return VISIBILITY_LABELS[value] ?? value.toUpperCase();
 }
-
-const FIELD_CLASS =
-  'w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 ' +
-  'text-on-surface placeholder-on-surface-variant font-mono text-sm transition-colors ' +
-  'focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60';
 
 export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 1024 * 1024, disabled, useDirectUpload }: FileUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
@@ -58,6 +55,10 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   const isUploading = status === 'uploading';
   const isFormDisabled = isUploading || disabled;
 
+  const dirty = status !== 'success' && Boolean(file || password ||
+    visibility !== (visibilities.includes('public') ? 'public' : visibilities[0] ?? 'public') ||
+    expiresIn !== String(expiryOptions[0]?.duration ?? ''));
+  useDraftGuard(dirty);
   const active = useRef(true);
   useEffect(() => {
     active.current = true;
@@ -84,13 +85,13 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   };
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files;
-    if (picked && picked.length > 0) selectFile(picked[0]);
+    if (!isFormDisabled && picked && picked.length > 0) selectFile(picked[0]);
   };
   const openFileDialog = () => { if (!isFormDisabled) fileInputRef.current?.click(); };
-  const handleTouchEnd = (e: React.TouchEvent) => { e.preventDefault(); if (!isFormDisabled) openFileDialog(); };
+
 
   const handleUpload = () => {
-    if (!file || isUploading || file.size > maxFileSize) return;
+    if (!file || isFormDisabled || file.size > maxFileSize) return;
     setStatus('uploading'); setProgress(undefined); setUploadSpeed(''); setEta(''); setError(null); setUploadUrl('');
     setUploadedMd5('');
     uploadStartRef.current = Date.now();
@@ -239,128 +240,56 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   const motion = isUploading ? (progress === 100 ? 'finalizing' : 'uploading')
     : isDragging ? 'dragging' : error ? 'error' : 'idle';
   return (
-    <div className="space-y-6">
+    <div data-draft={dirty} data-busy={isUploading}>
       <Background compact state={motion} progress={isUploading && progress != null ? progress / 100 : undefined} />
-      {disabled && (
-        <div className="border-2 border-tertiary bg-surface-container-low px-4 py-3">
-          <p className="text-sm font-mono text-tertiary">⚠ FILE UPLOAD SUSPENDED: SYSTEM MAINTENANCE</p>
+      <div className="dc-workspace">
+        <div className="dc-drop-pane">
+          <button type="button" className="dc-drop" data-dragging={isDragging} disabled={isFormDisabled}
+            aria-label="Upload zone: drag file or tap to select" onClick={openFileDialog}
+            onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="32" cy="32" r="30" opacity=".22" />
+              <path d="M32 41V18m-9 9 9-9 9 9M17 38v7a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-7" />
+            </svg>
+            <strong>{isDragging ? 'Release file here' : file ? file.name : 'Drop a file here'}</strong>
+            <span>{file ? formatFileSize(file.size) : `One file up to ${formatFileSize(maxFileSize)}`}</span>
+          </button>
+          <input ref={fileInputRef} type="file" onChange={handleFileChange} hidden disabled={isFormDisabled} />
+          <div className="dc-file-actions">
+            <button type="button" onClick={openFileDialog} disabled={isFormDisabled}>{file ? 'Change file' : 'Choose file'}</button>
+            {file && <button type="button" onClick={resetForAnother} disabled={isFormDisabled}>Remove file</button>}
+          </div>
         </div>
-      )}
-
-      {/* Upload zone */}
-      <div className="space-y-2">
-        <span className="text-label-caps text-secondary">FILE (MAX {formatFileSize(maxFileSize).toUpperCase()})</span>
-        <div
-          onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
-          onClick={openFileDialog} onTouchEnd={handleTouchEnd}
-          role="button" tabIndex={0} aria-label="Upload zone: drag file or tap to select"
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFileDialog(); } }}
-          className={`flex min-h-[200px] cursor-pointer touch-manipulation flex-col items-center justify-center border-2 border-dashed px-6 py-12 text-center transition-all duration-200 ${
-            isDragging ? 'border-secondary bg-secondary/10' : 'border-surface-variant bg-surface-container-lowest hover:border-secondary hover:bg-surface-container-low'
-          }`}
-        >
-          {isDragging ? (
-            <p className="text-sm font-mono text-secondary uppercase tracking-wider">RELEASE FILE HERE</p>
-          ) : file ? (
-            <div className="flex items-center gap-3 text-left w-full min-w-0 justify-center px-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-secondary text-secondary font-mono text-xs">FILE</span>
-              <div className="min-w-0 max-w-full">
-                <p className="truncate font-mono text-sm text-on-surface">{file.name}</p>
-                <p className="text-xs text-on-surface-variant font-mono">{formatFileSize(file.size)}{file.type ? ` · ${file.type}` : ''}</p>
+        <div className="dc-settings">
+          <h2>Share settings</h2>
+          <ShareSettings expiryOptions={expiryOptions} expiresIn={expiresIn} setExpiresIn={setExpiresIn}
+            choices={visibilities.map(value => ({ value, label: visibilityLabel(value) }))} visibility={visibility} setVisibility={setVisibility}
+            password={password} setPassword={setPassword} disabled={isFormDisabled} />
+          {disabled && <p role="status">Uploads are temporarily disabled.</p>}
+          {/* Progress */}
+          {isUploading && (
+            <div className="space-y-2" aria-live="polite">
+              <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
+                <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
+                <div className="flex items-center gap-3">
+                  {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
+                  {eta && <span className="text-on-surface-variant">{eta}</span>}
+                  {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
+                </div>
+              </div>
+              <div className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg" role="progressbar" aria-label="Upload progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-secondary transition-[width] duration-150 ease-out" style={{ width: progress == null ? '30%' : `${progress}%` }} />
               </div>
             </div>
-          ) : (
-            <>
-              <span className="text-3xl text-outline font-mono mb-3">{'[^]'}</span>
-              <p className="text-sm font-mono text-on-surface-variant uppercase tracking-wider">DRAG FILE HERE OR TAP TO SELECT</p>
-            </>
           )}
+
+          {error && <p role="alert">{error}</p>}
+          <button type="button" className="dc-primary" onClick={handleUpload}
+            disabled={!file || isFormDisabled || file.size > maxFileSize}>
+            {isUploading ? (progress === 100 ? 'Finalizing...' : 'Uploading...') : 'Upload file'}
+            <span aria-hidden="true">↗</span>
+          </button>
         </div>
-
-        <input ref={fileInputRef} type="file" onChange={handleFileChange} className="hidden" aria-hidden="true" />
-        <button type="button" onClick={openFileDialog} disabled={isFormDisabled}
-          className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-4 py-2.5 font-mono text-xs uppercase tracking-wider transition-all duration-200 hover:border-secondary hover:text-secondary active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60">
-          [ SELECT FILE FROM SYSTEM ]
-        </button>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Expiry */}
-        <div className="space-y-2">
-          <label htmlFor="expires_in" className="text-label-caps text-secondary">EXPIRED_IN</label>
-          <select id="expires_in" name="expires_in" value={expiresIn}
-            onChange={(e) => setExpiresIn(e.target.value)} disabled={isFormDisabled}
-            className={FIELD_CLASS}>
-            {expiryOptions.map((option) => (
-              <option key={option.label} value={String(option.duration)} className="bg-background">{option.label}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Visibility */}
-        <div className="space-y-2">
-          <span className="text-label-caps text-secondary">VISIBILITY</span>
-          <div className="flex flex-col gap-2">
-            {visibilities.map((value) => (
-              <label key={value}
-                className="flex min-h-[44px] cursor-pointer items-center gap-3 border-2 border-surface-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm font-mono text-on-surface transition-colors hover:border-secondary has-[:checked]:border-secondary has-[:checked]:bg-secondary/10">
-                <input type="radio" name="visibility" value={value}
-                  checked={visibility === value} onChange={() => setVisibility(value)}
-                  className="appearance-none w-4 h-4 border-2 border-surface-variant rounded-full checked:border-secondary checked:shadow-[inset_0_0_0_4px_#4cd7f6] transition-all" />
-                {visibilityLabel(value)}
-              </label>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Password */}
-      {visibility === 'password_protected' && (
-        <div className="space-y-2">
-          <label htmlFor="password" className="text-label-caps text-secondary">PASSWORD</label>
-          <input type="password" id="password" name="password" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="********"
-            autoComplete="new-password" disabled={isFormDisabled} className={FIELD_CLASS} />
-        </div>
-      )}
-
-      {/* Progress */}
-      {isUploading && (
-        <div className="space-y-2" aria-live="polite">
-          <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
-            <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
-            <div className="flex items-center gap-3">
-              {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
-              {eta && <span className="text-on-surface-variant">{eta}</span>}
-              {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
-            </div>
-          </div>
-          <div className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full bg-secondary transition-[width] duration-150 ease-out" style={{ width: progress == null ? '30%' : `${progress}%` }} />
-          </div>
-        </div>
-      )}
-
-      {/* Error */}
-      {error && (
-        <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3">
-          <p className="text-sm font-mono text-error">⚠ ERROR: {error}</p>
-        </div>
-      )}
-
-      {/* Upload button */}
-      <div>
-        <button type="button" onClick={handleUpload}
-          disabled={!file || isFormDisabled || file.size > maxFileSize}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill hover:shadow-[0_0_20px_rgba(76,215,246,0.4)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60">
-          {isUploading && (
-            <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-          )}
-          {isUploading ? 'UPLOADING...' : '> UPLOAD'}
-        </button>
       </div>
     </div>
   );
