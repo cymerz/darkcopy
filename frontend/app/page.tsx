@@ -1,3 +1,5 @@
+import { ViewSwitch } from '@/components/ViewSwitch';
+import { isLegacyView } from '@/lib/currentView';
 import { getRecentPastes } from '@/lib/api';
 import { PasteList } from '@/components/PasteList';
 import { FileList } from '@/components/FileList';
@@ -6,9 +8,8 @@ import { HorizonHome } from '@/components/event-horizon/HorizonHome';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage({ searchParams }: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
+export default async function HomePage() {
+  const legacy = await isLegacyView();
   let pastes = [];
   let files = [];
   try {
@@ -20,15 +21,13 @@ export default async function HomePage({ searchParams }: {
     throw error;
   }
 
-  if ((await searchParams).view !== 'legacy') {
+  if (!legacy) {
     return <HorizonHome pastes={pastes} files={files} />;
   }
 
   return (
     <div className="space-y-10 md:space-y-14">
-      <Link href="/" className="inline-flex items-center min-h-11 text-secondary hover:underline">
-        Back to DarkCopy
-      </Link>
+      <ViewSwitch to="modern" className="inline-flex items-center min-h-11 text-secondary hover:underline" />
       {/* Hero Section */}
       <div className="text-center space-y-5 max-w-3xl mx-auto py-8 md:py-12">
         <h1 className="font-display text-headline-xl text-secondary drop-shadow-[0_0_30px_rgba(76,215,246,0.5)]">
@@ -38,7 +37,8 @@ export default async function HomePage({ searchParams }: {
           [ SHARE TEXT & FILES ANONYMOUSLY, SECURELY, AND INSTANTLY ]
         </p>
         <p className="text-sm text-on-surface-variant font-mono max-w-xl mx-auto leading-relaxed">
-          A no-registration platform for sharing encrypted pastes and temporary files with automatic expiry & password protection.
+          A no-registration platform for sharing encrypted pastes and temporary files with automatic expiry &
+          password protection.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <Link
@@ -78,7 +78,9 @@ export default async function HomePage({ searchParams }: {
       {/* Security Notice */}
       <div className="border-2 border-outline-variant bg-surface-container-lowest px-6 py-4 text-center max-w-2xl mx-auto">
         <p className="text-xs text-on-surface-variant font-mono uppercase tracking-wider">
-          <span className="text-tertiary">⚠ WARNING:</span> DARKCOPY IS AN ANONYMOUS CONTENT SHARING SERVICE. WE ARE NOT RESPONSIBLE FOR ANY CONTENT UPLOADED BY USERS. ILLEGAL CONTENT MAY BE REPORTED FOR REMOVAL.
+          <span className="text-tertiary">⚠ WARNING:</span> DARKCOPY IS AN ANONYMOUS CONTENT SHARING SERVICE.
+          WE ARE NOT RESPONSIBLE FOR ANY CONTENT UPLOADED BY USERS. ILLEGAL CONTENT MAY BE REPORTED FOR
+          REMOVAL.
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { useLegacyView } from '@/components/ViewMode';
 
 import Link from 'next/link';
 import { createContext, useEffect, useState, type ReactNode } from 'react';
@@ -15,6 +16,7 @@ export const ExpiryDeadline = createContext<number | null>(null);
 
 // No network requests: re-reading a one-time paste could consume it.
 export function Expiry({ seconds, expiresAt, kind, children }: Props) {
+  const legacy = useLegacyView();
   const absolute = Date.parse(expiresAt ?? '');
   const [startedAt] = useState(() => Date.now());
   const relative = seconds != null ? startedAt + seconds * 1000 : Infinity;
@@ -45,6 +47,16 @@ export function Expiry({ seconds, expiresAt, kind, children }: Props) {
     const value = Number.isFinite(deadline) ? deadline : null;
     return <ExpiryDeadline.Provider value={value}>{children}</ExpiryDeadline.Provider>;
   }
+  if (legacy)
+    return (
+      <section role="status" className="py-20 text-center space-y-5 uppercase font-mono">
+        <h1 className="text-xl text-secondary">{kind} Expired</h1>
+        <p>This link is no longer available.</p>
+        <Link className="text-secondary underline" href="/">
+          Back to Home
+        </Link>
+      </section>
+    );
   return (
     <Workspace viewer>
       <section className="dv-card dv-expired" role="status">

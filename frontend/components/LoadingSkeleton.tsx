@@ -1,6 +1,18 @@
+'use client';
+import { useLegacyView } from '@/components/ViewMode';
 import { NavigationProgress } from './NavigationProgress';
 
 export function Busy({ label, inline = false }: { label: string; inline?: boolean }) {
+  if (useLegacyView())
+    return (
+      <span
+        role="status"
+        aria-label={label}
+        className="text-secondary font-mono uppercase motion-safe:animate-pulse"
+      >
+        {label}...
+      </span>
+    );
   return (
     <span role="status" aria-label={label} className={inline ? 'eh-busy eh-inline' : 'eh-busy'}>
       <span aria-hidden="true" className="eh-orb" />
@@ -18,6 +30,16 @@ export function RouteLoading({
   variant?: Variant;
   label?: string;
 }) {
+  if (useLegacyView())
+    return (
+      <section data-loading={variant} className="space-y-5 py-8">
+        <Busy label={label} />
+        <div aria-hidden="true" className="space-y-4 motion-safe:animate-pulse">
+          <div className="h-7 w-2/5 bg-surface-variant" />
+          <div className="h-44 border-2 border-surface-variant bg-surface-container-low" />
+        </div>
+      </section>
+    );
   return (
     <div className="eh-route" data-loading={variant}>
       <NavigationProgress />
