@@ -1,4 +1,5 @@
 'use client';
+import { ShareResult } from './event-horizon/ShareResult';
 
 import { Busy } from '@/components/LoadingSkeleton';
 
@@ -8,8 +9,6 @@ import { preferredExpiry, ShareSettings } from './event-horizon/ShareSettings';
 import { useDraftGuard } from './event-horizon/useDraftGuard';
 import { formatFileSize } from '@/lib/utils';
 import type { ExpiryOption, UploadResponse } from '@/lib/types';
-import { CopyButton } from '@/components/CopyButton';
-import { Background } from './event-horizon/Background';
 import { presignUpload, registerUploadedFile } from '@/lib/api';
 
 interface FileUploaderProps {
@@ -286,51 +285,20 @@ export function FileUploader({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  if (status === 'success') {
+  if (status === 'success')
     return (
-      <div className="space-y-6">
-        <Background compact state="success" />
-        <div className="border-2 border-secondary bg-secondary/10 px-4 py-3">
-          <p className="text-sm font-mono text-secondary">✓ FILE UPLOADED SUCCESSFULLY</p>
-        </div>
-        <div className="border-2 border-surface-variant bg-surface-container-lowest p-4 md:p-6">
-          <label htmlFor="upload-url" className="text-label-caps text-secondary block mb-2">
-            FILE_URL
-          </label>
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <input
-              id="upload-url"
-              type="text"
-              readOnly
-              value={uploadUrl}
-              onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary"
-            />
-            <CopyButton content={uploadUrl} />
-          </div>
-          <a
-            href={uploadUrl}
-            className="inline-flex min-h-[44px] items-center text-sm font-mono text-secondary underline-offset-2 hover:underline mt-2"
-          >
-            {'>'} OPEN FILE
-          </a>
-          {uploadedMd5 && (
-            <div className="mt-4 border-t border-surface-variant pt-4">
-              <span className="text-label-caps text-secondary block mb-1">FILE_MD5</span>
-              <p className="text-xs font-mono text-on-surface break-all">{uploadedMd5}</p>
-            </div>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={resetForAnother}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]"
-        >
-          {'>'} UPLOAD ANOTHER
-        </button>
-      </div>
+      <ShareResult
+        url={uploadUrl}
+        fileName={file?.name ?? 'File'}
+        checksum={uploadedMd5}
+        onReset={() => {
+          setPassword('');
+          setVisibility(initialVisibility);
+          setExpiresIn(preferredExpiry(expiryOptions));
+          resetForAnother();
+        }}
+      />
     );
-  }
 
   const motion = isUploading
     ? progress === 100

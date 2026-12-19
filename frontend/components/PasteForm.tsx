@@ -1,4 +1,5 @@
 'use client';
+import { ShareResult } from './event-horizon/ShareResult';
 
 import { Busy } from '@/components/LoadingSkeleton';
 
@@ -10,8 +11,6 @@ import { useDraftGuard } from './event-horizon/useDraftGuard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createPaste } from '@/lib/api';
 import { APIError } from '@/lib/types';
-import { Background } from './event-horizon/Background';
-import { CopyButton } from '@/components/CopyButton';
 import type { ExpiryOption, Language } from '@/lib/types';
 import { generateEncryptionKey, encryptText } from '@/lib/crypto';
 
@@ -136,7 +135,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
       // Burn-after-read: show URL on this page, never redirect to view
       if (burnAfterRead) {
         const base = typeof window !== 'undefined' ? window.location.origin : '';
-        let url = result.url ? `${base}${result.url}` : `${base}/${slug}`;
+        let url = `${base}/${slug}`;
         if (isEncrypted) {
           url += `#key=${encryptionKey}`;
         }
@@ -155,39 +154,24 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
     }
   };
 
-  if (createdURL) {
+  if (createdURL)
     return (
-      <div className="space-y-6">
-        <Background compact state="success" />
-        <div className="border-2 border-secondary bg-secondary/10 px-4 py-3">
-          <p className="text-sm font-mono text-secondary">✓ BURN-AFTER-READ PASTE CREATED</p>
-          <p className="text-xs font-mono text-on-surface-variant mt-1">
-            Share the link once. The paste deletes after the first visit.
-          </p>
-        </div>
-        <div className="border-2 border-surface-variant bg-surface-container-lowest p-4">
-          <label className="text-label-caps text-secondary block mb-2">PASTE_URL</label>
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <input
-              type="text"
-              readOnly
-              value={createdURL}
-              onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary"
-            />
-            <CopyButton content={createdURL} />
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCreatedURL(null)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]"
-        >
-          {'>'} CREATE ANOTHER
-        </button>
-      </div>
+      <ShareResult
+        url={createdURL}
+        onReset={() => {
+          setContent('');
+          setTitle('');
+          setPassword('');
+          setCustomSlug('');
+          setIsEncrypted(false);
+          setBurnAfterRead(false);
+          setVisibility('unlisted');
+          setExpiresIn(preferredExpiry(expiryOptions));
+          setLanguage(defaultLanguage);
+          setCreatedURL(null);
+        }}
+      />
     );
-  }
 
   return (
     <form
@@ -216,7 +200,13 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
         />
         <div className="dc-action">
           <button className="dc-primary" type="submit" disabled={isFormDisabled}>
-            {isSubmitting ? <Busy inline label="Creating" /> : <>Create paste <Icon name="go" /></>}
+            {isSubmitting ? (
+              <Busy inline label="Creating" />
+            ) : (
+              <>
+                Create paste <Icon name="go" />
+              </>
+            )}
           </button>
         </div>
       </div>

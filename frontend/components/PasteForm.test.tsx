@@ -77,6 +77,8 @@ describe('PasteForm', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Create paste'}));
     expect(await screen.findByDisplayValue(`${window.location.origin}/my-link`)).toBeVisible();
     expect(pushMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading',{name:'One-time link ready'})).toBeVisible();
+    expect(screen.queryByRole('link')).toBeNull();
     const fields = createPasteMock.mock.calls[0][0];
     expect(fields.get('burn_after_read')).toBe('true');
     expect(fields.get('custom_slug')).toBe('my-link');

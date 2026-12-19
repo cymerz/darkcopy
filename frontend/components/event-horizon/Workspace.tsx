@@ -4,6 +4,10 @@ import type { ReactNode } from 'react';
 import { ThemeToggle } from '../ThemeToggle';
 
 const paths = {
+  download: 'M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  file: 'M6 2h8l5 5v15H5V2h1m8 0v6h5M9 13h6m-6 4h4',
+  check: 'M4 12l5 5L20 6',
   code: 'M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18',
   up: 'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',
   down: 'M7 10l5 5 5-5',
@@ -33,7 +37,15 @@ function guard(event: { preventDefault: () => void }) {
   }
 }
 
-export function Workspace({ upload = false, children }: { upload?: boolean; children: ReactNode }) {
+export function Workspace({
+  upload = false,
+  viewer = false,
+  children,
+}: {
+  upload?: boolean;
+  viewer?: boolean;
+  children: ReactNode;
+}) {
   return (
     <section className="dc-page">
       <header className="dc-nav">
@@ -51,7 +63,7 @@ export function Workspace({ upload = false, children }: { upload?: boolean; chil
           DarkCopy
         </Link>
         <nav aria-label="Workspace">
-          <Link onNavigate={guard} href="/new" aria-current={!upload ? 'page' : undefined}>
+          <Link onNavigate={guard} href="/new" aria-current={!viewer && !upload ? 'page' : undefined}>
             <Icon name="code" />
             New paste
           </Link>
@@ -63,7 +75,7 @@ export function Workspace({ upload = false, children }: { upload?: boolean; chil
         <ThemeToggle />
       </header>
       <div className={upload ? 'dc-shell dc-upload' : 'dc-shell'}>
-        <h1 className="sr-only">{upload ? 'Upload file' : 'Create paste'}</h1>
+        {!viewer && <h1 className="sr-only">{upload ? 'Upload file' : 'Create paste'}</h1>}
         {children}
       </div>
     </section>

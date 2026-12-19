@@ -177,7 +177,7 @@ describe('FileUploader', () => {
       act(() => xhr.onload?.());
 
       const urlInput = (await screen.findByLabelText(
-        'FILE_URL',
+        'File link',
       )) as HTMLInputElement;
       expect(urlInput.value).toContain('/f/abc123');
       expect(document.querySelector('[data-motion=success]')).toBeInTheDocument();
@@ -214,7 +214,7 @@ describe('FileUploader', () => {
       act(() => ProgressXHR.instance.upload.onprogress?.({ lengthComputable: true, loaded: 3, total: 3 } as ProgressEvent));
       expect(screen.getByText('100%')).toBeInTheDocument();
       expect(motion()).toHaveAttribute('data-motion', 'finalizing');
-      expect(screen.queryByText(/UPLOADED SUCCESSFULLY/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading',{name:'File ready to share'})).toBeNull();
       ProgressXHR.instance.status = 201;
       ProgressXHR.instance.responseText = '{}';
       act(() => ProgressXHR.instance.onload?.());

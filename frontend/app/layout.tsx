@@ -6,6 +6,7 @@ import './globals.css';
 import './horizon.css';
 import './composer.css';
 import './loading.css';
+import './viewer.css';
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
