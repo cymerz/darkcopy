@@ -74,3 +74,17 @@ test('last minute countdown catches up after a suspended tab', () => {
   });
   expect(screen.getByText('1 second remaining')).toBeVisible();
 });
+import { ViewMode } from '../ViewMode';
+test('classic paste shares one-time guards and terminal viewer', async () => {
+  jest.mocked(getPaste).mockResolvedValue({ ...paste, burn_after_read: true });
+  render(
+    <ViewMode legacy>
+      <PasteViewer paste={{ ...paste, content: '', burn_after_read: true }} />
+    </ViewMode>,
+  );
+  expect(getPaste).not.toHaveBeenCalled();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /reveal paste/i })));
+  expect(screen.getByRole('heading')).toHaveTextContent('PREVIEW_PASTE.EXE');
+  expect(screen.queryByRole('link', { name: /^raw$/i })).toBeNull();
+  expect(getPaste).toHaveBeenCalledTimes(1);
+});

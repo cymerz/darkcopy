@@ -1,6 +1,17 @@
+'use client';
+import { useLegacyView } from '@/components/ViewMode';
 import Link from 'next/link';
 import { Workspace, Icon } from '@/components/event-horizon/Workspace';
 export default function NotFound() {
+  if (useLegacyView())
+    return (
+      <section role="alert" className="py-20 text-center space-y-5 uppercase font-mono">
+        <h1 className="text-secondary text-xl">404: Link unavailable</h1>
+        <Link href="/" className="text-secondary underline">
+          Home
+        </Link>
+      </section>
+    );
   return (
     <Workspace viewer>
       <section className="dv-card" role="alert">

@@ -372,7 +372,7 @@ main:has(> .dc-page) {
 }
 .dc-shell [role='alert'],
 .dc-shell [role='status'],
-.dc-shell [aria-live='polite']:not(p) {
+.dc-shell [aria-live='polite']:not(p, button) {
   margin-top: 12px;
   color: var(--warm);
   overflow-wrap: anywhere;

@@ -1,4 +1,5 @@
 'use client';
+import { useLegacyView } from '@/components/ViewMode';
 
 import { Workspace, Icon } from './event-horizon/Workspace';
 import { Busy } from '@/components/LoadingSkeleton';
@@ -179,6 +180,61 @@ export function PasswordGate({ slug, resourceType, onUnlock }: PasswordGateProps
     else await handlePasteUnlock();
   };
 
+  if (useLegacyView())
+    return (
+      <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-12">
+        <div className="w-full border-2 border-surface-variant bg-surface-container-lowest p-6 sm:p-8">
+          <div className="mb-5 flex justify-center">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-danger-red" />
+              <span className="w-2.5 h-2.5 rounded-full bg-tertiary" />
+              <span className="w-2.5 h-2.5 rounded-full bg-success-green" />
+            </div>
+          </div>
+          <h1 className="mb-1 text-center font-mono text-lg text-secondary uppercase tracking-wider">
+            {'>'} ACCESS_RESTRICTED.SYS
+          </h1>
+          <p className="mb-6 text-center text-xs font-mono text-on-surface-variant">
+            ENTER PASSWORD TO {resourceType === 'file' ? 'DOWNLOAD THIS FILE' : 'VIEW THIS PASTE'}.
+          </p>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="password" className="text-label-caps text-secondary">
+                PASSWORD
+              </label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={!formEnabled}
+                autoComplete="off"
+                required
+                placeholder="********"
+                className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+            {resourceType === 'file' && state.contentUnlocked && <p role="status">Download started.</p>}
+            {state.errorMessage && (
+              <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3">
+                <p className="text-sm font-mono text-error">⚠ ERROR: {state.errorMessage}</p>
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={submitDisabled}
+              className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px] disabled:opacity-60"
+            >
+              {isLoading
+                ? 'PROCESSING...'
+                : state.status === 'rate_limited'
+                  ? 'COOLDOWN...'
+                  : `> ${submitLabel.toUpperCase()}`}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
   return (
     <Workspace viewer>
       <section className="dv-card">

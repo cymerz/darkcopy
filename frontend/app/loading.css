@@ -1,5 +1,5 @@
 /* Suppress legacy chrome before the first streamed segment, not just after hydration. */
-body:not(:has(main > :not(script, template, [hidden]))) > :is(header, footer),
+body:not([data-view="legacy"]):not(:has(main > :not(script, template, [hidden]))) > :is(header, footer),
 body:has(main .eh-route) > :is(header, footer) {
   display: none;
 }

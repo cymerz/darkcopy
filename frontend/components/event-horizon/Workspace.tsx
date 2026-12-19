@@ -1,4 +1,6 @@
 'use client';
+import { useLegacyView } from '@/components/ViewMode';
+
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ThemeToggle } from '../ThemeToggle';
@@ -46,6 +48,17 @@ export function Workspace({
   viewer?: boolean;
   children: ReactNode;
 }) {
+  if (useLegacyView())
+    return viewer ? (
+      <>{children}</>
+    ) : (
+      <section>
+        <h1 className="font-display text-headline-lg text-secondary mb-6 break-words">
+          {'>'} {upload ? 'UPLOAD_FILE.SYS' : 'INITIALIZE_PASTE.EXE'}
+        </h1>
+        {children}
+      </section>
+    );
   return (
     <section className="dc-page">
       <header className="dc-nav">

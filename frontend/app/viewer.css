@@ -18,6 +18,9 @@
   gap: 16px;
   margin: 6px 0 22px;
 }
+.dv-head .dv-actions {
+  align-items: stretch;
+}
 .dv-head > div:first-child {
   flex: 1 1 310px;
   min-width: 0;
@@ -484,3 +487,27 @@ body:has(.dv-dialog[open]) {
     padding-bottom: 26px;
   }
 }
+/* Classic retains the same media and report behavior, using terminal colors. */
+body[data-view='legacy'] :is(.dv-media,.dv-dialog) {
+  --bg:rgb(var(--color-terminal-bg));
+  --card:rgb(var(--color-surface-container-lowest));
+  --ink:rgb(var(--color-on-surface));
+  --sub:rgb(var(--color-on-surface-variant));
+  --warm:rgb(var(--color-secondary));
+  --line:rgb(var(--color-surface-variant));
+  --control:44px;
+  --ui:14px;
+  --gap:10px;
+  background:var(--bg);
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-radius:0;
+}
+body[data-view='legacy'] .dv-media .dv-symbol {display:none}
+body[data-view='legacy'] :is(.dv-dialog,.dv-media) :is(h2,button,textarea,select,p) {font-family:var(--font-mono),monospace;border-radius:0}
+body[data-view='legacy'] :is(.dv-report,.dv-action,.dv-dialog button) {
+  min-height:44px;padding:8px 12px;text-transform:uppercase;font-size:12px;
+  color:rgb(var(--color-secondary));border:2px solid currentColor;
+}
+body[data-view='legacy'] .dv-report {color:rgb(var(--color-danger-red))}
+body[data-view='legacy'] .dv-time {color:rgb(var(--color-secondary))}
