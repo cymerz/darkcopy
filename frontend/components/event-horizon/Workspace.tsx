@@ -20,6 +20,7 @@ const paths = {
   clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
   link: 'M10 14l4-4M7 11l-3 3a4.3 4.3 0 0 0 6 6l3-3M17 13l3-3a4.3 4.3 0 0 0-6-6l-3 3',
   settings: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14m5 12 5 5',
 };
 export function Icon({ name }: { name: keyof typeof paths }) {
   return (
@@ -42,14 +43,16 @@ function guard(event: { preventDefault: () => void }) {
 export function Workspace({
   upload = false,
   viewer = false,
+  page = false,
   children,
 }: {
   upload?: boolean;
   viewer?: boolean;
+  page?: boolean;
   children: ReactNode;
 }) {
   if (useLegacyView())
-    return viewer ? (
+    return viewer || page ? (
       <>{children}</>
     ) : (
       <section>
@@ -76,7 +79,11 @@ export function Workspace({
           DarkCopy
         </Link>
         <nav aria-label="Workspace">
-          <Link onNavigate={guard} href="/new" aria-current={!viewer && !upload ? 'page' : undefined}>
+          <Link
+            onNavigate={guard}
+            href="/new"
+            aria-current={!viewer && !page && !upload ? 'page' : undefined}
+          >
             <Icon name="code" />
             New paste
           </Link>
@@ -88,7 +95,7 @@ export function Workspace({
         <ThemeToggle />
       </header>
       <div className={upload ? 'dc-shell dc-upload' : 'dc-shell'}>
-        {!viewer && <h1 className="sr-only">{upload ? 'Upload file' : 'Create paste'}</h1>}
+        {!viewer && !page && <h1 className="sr-only">{upload ? 'Upload file' : 'Create paste'}</h1>}
         {children}
       </div>
     </section>

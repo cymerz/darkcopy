@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-
+import { Page } from '@/components/event-horizon/Page';
+import { useLegacyView } from '@/components/ViewMode';
 
 // The domain shown in the API documentation examples.
 const API_DOMAIN = 'https://beta.qzz.io';
@@ -47,18 +48,53 @@ const ENDPOINTS: Endpoint[] = [
     title: 'Create a Paste',
     desc: 'Create a new paste. Standard API clients receive a JSON response, while CLI clients (like curl or wget) receive the absolute URL as plain text by default.',
     headers: [
-      { name: 'Content-Type', type: 'string', required: false, desc: 'application/x-www-form-urlencoded, multipart/form-data, or text/plain for raw uploads.' },
-      { name: 'Accept', type: 'string', required: false, desc: 'Set to application/json for structured JSON. CLI clients get plain-text URLs by default.' },
+      {
+        name: 'Content-Type',
+        type: 'string',
+        required: false,
+        desc: 'application/x-www-form-urlencoded, multipart/form-data, or text/plain for raw uploads.',
+      },
+      {
+        name: 'Accept',
+        type: 'string',
+        required: false,
+        desc: 'Set to application/json for structured JSON. CLI clients get plain-text URLs by default.',
+      },
     ],
     params: [
       { name: 'content', type: 'string', required: true, desc: 'The text content of the paste.' },
       { name: 'title', type: 'string', required: false, desc: 'Optional title for the paste.' },
-      { name: 'language', type: 'string', required: false, desc: 'Syntax highlighting language (go, python, javascript, etc.).' },
-      { name: 'expires_in', type: 'integer', required: false, desc: 'Expiry time in minutes. 0 = never expires.' },
-      { name: 'visibility', type: 'string', required: false, desc: '"public" (default), "unlisted", or "password_protected".' },
-      { name: 'password', type: 'string', required: false, desc: 'Required when visibility = password_protected.' },
+      {
+        name: 'language',
+        type: 'string',
+        required: false,
+        desc: 'Syntax highlighting language (go, python, javascript, etc.).',
+      },
+      {
+        name: 'expires_in',
+        type: 'integer',
+        required: false,
+        desc: 'Expiry time in minutes. 0 = never expires.',
+      },
+      {
+        name: 'visibility',
+        type: 'string',
+        required: false,
+        desc: '"public" (default), "unlisted", or "password_protected".',
+      },
+      {
+        name: 'password',
+        type: 'string',
+        required: false,
+        desc: 'Required when visibility = password_protected.',
+      },
       { name: 'burn_after_read', type: 'boolean', required: false, desc: 'Delete paste after first view.' },
-      { name: 'is_encrypted', type: 'boolean', required: false, desc: 'Mark payload as client-side encrypted (E2EE).' },
+      {
+        name: 'is_encrypted',
+        type: 'boolean',
+        required: false,
+        desc: 'Mark payload as client-side encrypted (E2EE).',
+      },
     ],
     responseBody: `// For JSON/API clients (or with Accept: application/json header):
 {
@@ -105,7 +141,12 @@ const { slug, url } = await res.json();`,
     title: 'Retrieve a Paste',
     desc: 'Fetch metadata and content for a paste. For E2EE pastes the ciphertext is returned and must be decrypted client-side.',
     params: [
-      { name: 'peek', type: 'boolean', required: false, desc: 'Set to true to fetch metadata without triggering burn-after-read deletion.' },
+      {
+        name: 'peek',
+        type: 'boolean',
+        required: false,
+        desc: 'Set to true to fetch metadata without triggering burn-after-read deletion.',
+      },
     ],
     responseBody: `{
   "slug": "abc12345",
@@ -133,9 +174,7 @@ const { slug, url } = await res.json();`,
     title: 'Raw Paste Content',
     desc: 'Returns the paste content as plain text, ideal for piping into other commands or downloading.',
     responseBody: 'Hello World',
-    examples: [
-      { label: 'Download to file', code: `curl -o output.txt ${API_DOMAIN}/api/raw/abc12345` },
-    ],
+    examples: [{ label: 'Download to file', code: `curl -o output.txt ${API_DOMAIN}/api/raw/abc12345` }],
   },
   {
     id: 'unlock-paste',
@@ -143,9 +182,7 @@ const { slug, url } = await res.json();`,
     path: '/api/{slug}/unlock',
     title: 'Unlock Protected Paste',
     desc: 'Submit a password to unlock and retrieve the contents of a password-protected paste.',
-    params: [
-      { name: 'password', type: 'string', required: true, desc: 'The paste password.' },
-    ],
+    params: [{ name: 'password', type: 'string', required: true, desc: 'The paste password.' }],
     requestBody: 'password=mySecretPassword',
     responseBody: `{
   "slug": "abc12345",
@@ -172,13 +209,33 @@ const { slug, url } = await res.json();`,
     title: 'Upload a File',
     desc: 'Upload a file via multipart form (server proxy). When use_direct_upload is enabled, use the 3-step direct S3 flow: POST /api/upload/presign → PUT to S3 → POST /api/upload/register. CLI clients receive a plain-text URL; API clients receive JSON with slug, URL, and MD5 hash.',
     headers: [
-      { name: 'Content-Type', type: 'string', required: true, desc: 'multipart/form-data (server proxy) or application/json (direct S3 presign/register).' },
+      {
+        name: 'Content-Type',
+        type: 'string',
+        required: true,
+        desc: 'multipart/form-data (server proxy) or application/json (direct S3 presign/register).',
+      },
     ],
     params: [
       { name: 'file', type: 'binary', required: true, desc: 'The file to upload (server proxy only).' },
-      { name: 'visibility', type: 'string', required: false, desc: '"public", "unlisted", or "password_protected".' },
-      { name: 'password', type: 'string', required: false, desc: 'Required for password_protected visibility.' },
-      { name: 'expires_in', type: 'string', required: false, desc: 'Duration in minutes (e.g. "60") or Go duration (e.g. "1h").' },
+      {
+        name: 'visibility',
+        type: 'string',
+        required: false,
+        desc: '"public", "unlisted", or "password_protected".',
+      },
+      {
+        name: 'password',
+        type: 'string',
+        required: false,
+        desc: 'Required for password_protected visibility.',
+      },
+      {
+        name: 'expires_in',
+        type: 'string',
+        required: false,
+        desc: 'Duration in minutes (e.g. "60") or Go duration (e.g. "1h").',
+      },
     ],
     responseBody: `// Server proxy: CLI clients (curl/wget) by default:
 ${API_DOMAIN}/f/file456
@@ -207,14 +264,26 @@ ${API_DOMAIN}/f/file456
   "full_url": "${API_DOMAIN}/f/file456"
 }`,
     examples: [
-      { label: 'Server proxy (cURL)', code: `curl -F "file=@screenshot.png" -F "expires_in=60" ${API_DOMAIN}/api/upload` },
-      { label: 'Direct S3, step 1: Presign', code: `curl -s -X POST ${API_DOMAIN}/api/upload/presign \\
+      {
+        label: 'Server proxy (cURL)',
+        code: `curl -F "file=@screenshot.png" -F "expires_in=60" ${API_DOMAIN}/api/upload`,
+      },
+      {
+        label: 'Direct S3, step 1: Presign',
+        code: `curl -s -X POST ${API_DOMAIN}/api/upload/presign \\
   -H "Content-Type: application/json" \\
-  -d '{"filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","visibility":"public","expires_in":"60"}'` },
-      { label: 'Direct S3, step 2: Upload to S3', code: `curl -X PUT --data-binary @screenshot.png "$UPLOAD_URL"` },
-      { label: 'Direct S3, step 3: Register', code: `curl -s -X POST ${API_DOMAIN}/api/upload/register \\
+  -d '{"filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","visibility":"public","expires_in":"60"}'`,
+      },
+      {
+        label: 'Direct S3, step 2: Upload to S3',
+        code: `curl -X PUT --data-binary @screenshot.png "$UPLOAD_URL"`,
+      },
+      {
+        label: 'Direct S3, step 3: Register',
+        code: `curl -s -X POST ${API_DOMAIN}/api/upload/register \\
   -H "Content-Type: application/json" \\
-  -d '{"slug":"file456","filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","storage_key":"uploads/file456/screenshot.png","visibility":"public","expires_in":"60","md5_hash":"d41d8cd98f00b204e9800998ecf8427e"}'` },
+  -d '{"slug":"file456","filename":"screenshot.png","size_bytes":2048,"mime_type":"image/png","storage_key":"uploads/file456/screenshot.png","visibility":"public","expires_in":"60","md5_hash":"d41d8cd98f00b204e9800998ecf8427e"}'`,
+      },
     ],
   },
   {
@@ -224,7 +293,12 @@ ${API_DOMAIN}/f/file456
     title: 'Direct File Download',
     desc: 'Redirects to a pre-signed S3 URL for direct download, bypassing the server proxy.',
     params: [
-      { name: 'preview', type: 'boolean', required: false, desc: 'Set to true for inline rendering (images, videos) instead of attachment download.' },
+      {
+        name: 'preview',
+        type: 'boolean',
+        required: false,
+        desc: 'Set to true for inline rendering (images, videos) instead of attachment download.',
+      },
     ],
     examples: [
       { label: 'Download', code: `curl -L -o file.png ${API_DOMAIN}/api/f/file456/direct` },
@@ -247,7 +321,9 @@ const METHOD_COLORS: Record<string, string> = {
 
 function MethodBadge({ method, className = '' }: { method: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center justify-center w-12 py-0.5 rounded border text-[10px] font-bold tracking-widest uppercase ${METHOD_COLORS[method] ?? ''} ${className}`}>
+    <span
+      className={`inline-flex items-center justify-center w-12 py-0.5 rounded border text-[10px] font-bold tracking-widest uppercase ${METHOD_COLORS[method] ?? ''} ${className}`}
+    >
       {method}
     </span>
   );
@@ -281,7 +357,9 @@ function CodeBlock({ code, color = 'text-success-green' }: { code: string; color
         <span className="w-2 h-2 rounded-full bg-tertiary/80" />
         <span className="w-2 h-2 rounded-full bg-success-green/80" />
       </div>
-      <pre className={`bg-terminal-bg p-4 rounded-b border border-t-0 border-surface-variant text-xs leading-relaxed overflow-x-auto ${color} font-mono`}>
+      <pre
+        className={`bg-terminal-bg p-4 rounded-b border border-t-0 border-surface-variant text-xs leading-relaxed overflow-x-auto ${color} font-mono`}
+      >
         {code}
       </pre>
       <CopyButton text={code} />
@@ -295,21 +373,32 @@ function ParamTable({ rows, showType = true }: { rows: Param[]; showType?: boole
       <table className="min-w-full font-mono text-xs">
         <thead>
           <tr className="bg-surface-container-low">
-            <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">Name</th>
-            {showType && <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">Type</th>}
-            <th className="text-center px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">Required</th>
-            <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">Description</th>
+            <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">
+              Name
+            </th>
+            {showType && (
+              <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">
+                Type
+              </th>
+            )}
+            <th className="text-center px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">
+              Required
+            </th>
+            <th className="text-left px-4 py-2.5 text-secondary font-bold uppercase tracking-wider text-[10px]">
+              Description
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-surface-variant">
           {rows.map((p) => (
-            <tr key={p.name} className="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors">
+            <tr
+              key={p.name}
+              className="bg-surface-container-lowest hover:bg-surface-container-low/50 transition-colors"
+            >
               <td className="px-4 py-2.5">
                 <code className="text-hot-pink font-bold">{p.name}</code>
               </td>
-              {showType && (
-                <td className="px-4 py-2.5 text-outline">{p.type}</td>
-              )}
+              {showType && <td className="px-4 py-2.5 text-outline">{p.type}</td>}
               <td className="px-4 py-2.5 text-center">
                 {p.required ? (
                   <span className="inline-flex items-center gap-1 text-danger-red font-bold text-[10px]">
@@ -333,7 +422,7 @@ function ParamTable({ rows, showType = true }: { rows: Param[]; showType?: boole
    Page Component
    ──────────────────────────────────────────────────────────────────── */
 
-export default function DocsPage() {
+function LegacyDocs() {
   const [activeId, setActiveId] = useState('quick-start');
 
   const selectedEndpoint = ENDPOINTS.find((ep) => ep.id === activeId);
@@ -341,20 +430,19 @@ export default function DocsPage() {
   const navItems = [
     { id: 'quick-start', label: 'QUICK START', method: 'INFO' },
     { id: 'e2ee', label: 'E2E ENCRYPTION', method: 'E2EE' },
-    ...ENDPOINTS.map(ep => ({ id: ep.id, label: ep.title.toUpperCase(), method: ep.method })),
+    ...ENDPOINTS.map((ep) => ({ id: ep.id, label: ep.title.toUpperCase(), method: ep.method })),
   ];
 
   return (
     <div className="space-y-10 pb-16">
-
       {/* ───── Hero ───── */}
       <header className="text-center space-y-4 max-w-3xl mx-auto pt-4">
         <h1 className="font-display text-headline-lg md:text-headline-xl text-secondary drop-shadow-[0_0_30px_rgba(76,215,246,0.5)] break-words">
           API DOCUMENTATION
         </h1>
         <p className="text-sm text-on-surface-variant font-mono leading-relaxed max-w-2xl mx-auto">
-          Zero-registration REST API for creating pastes, uploading files, and managing encrypted content.
-          All endpoints are rate-limited per IP. No API keys required.
+          Zero-registration REST API for creating pastes, uploading files, and managing encrypted content. All
+          endpoints are rate-limited per IP. No API keys required.
         </p>
       </header>
 
@@ -369,7 +457,9 @@ export default function DocsPage() {
                 <span className="w-2.5 h-2.5 rounded-full bg-tertiary" />
                 <span className="w-2.5 h-2.5 rounded-full bg-success-green" />
               </div>
-              <span className="text-xs text-on-surface-variant font-mono uppercase tracking-wider ml-2">API_ROUTES.LOG</span>
+              <span className="text-xs text-on-surface-variant font-mono uppercase tracking-wider ml-2">
+                API_ROUTES.LOG
+              </span>
             </div>
 
             <nav className="bg-surface-container-lowest">
@@ -379,11 +469,13 @@ export default function DocsPage() {
                   <button
                     key={item.id}
                     onClick={() => setActiveId(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left font-mono text-xs transition-colors border-l-4 border-solid min-h-[44px] ${index > 0 ? 'border-t-2 border-t-surface-variant' : ''
-                      } ${isActive
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-left font-mono text-xs transition-colors border-l-4 border-solid min-h-[44px] ${
+                      index > 0 ? 'border-t-2 border-t-surface-variant' : ''
+                    } ${
+                      isActive
                         ? 'border-l-secondary bg-surface-container-low text-secondary font-bold'
                         : 'border-l-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
-                      }`}
+                    }`}
                   >
                     <MethodBadge method={item.method} />
                     <span className="truncate">{item.label}</span>
@@ -396,19 +488,22 @@ export default function DocsPage() {
 
         {/* Active Content Panel */}
         <main className="flex-1 min-w-0">
-
           {/* View: Quick Start */}
           {activeId === 'quick-start' && (
             <div className="space-y-8 animate-fade-in">
               {/* Base URL + Auth Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="border border-surface-variant rounded-lg p-5 bg-surface-container-lowest space-y-2">
-                  <p className="text-[10px] font-mono text-secondary font-bold uppercase tracking-widest">Base URL</p>
+                  <p className="text-[10px] font-mono text-secondary font-bold uppercase tracking-widest">
+                    Base URL
+                  </p>
                   <code className="text-sm text-on-surface font-mono font-bold block">{API_DOMAIN}/api</code>
                   <p className="text-[11px] text-outline font-mono">Default path for all integrations</p>
                 </div>
                 <div className="border border-surface-variant rounded-lg p-5 bg-surface-container-lowest space-y-2">
-                  <p className="text-[10px] font-mono text-secondary font-bold uppercase tracking-widest">Authentication</p>
+                  <p className="text-[10px] font-mono text-secondary font-bold uppercase tracking-widest">
+                    Authentication
+                  </p>
                   <p className="text-sm text-on-surface font-mono font-bold">None required</p>
                   <p className="text-[11px] text-outline font-mono">Rate-limited per IP address</p>
                 </div>
@@ -422,7 +517,9 @@ export default function DocsPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-tertiary" />
                     <span className="w-2.5 h-2.5 rounded-full bg-success-green" />
                   </div>
-                  <span className="text-xs text-on-surface-variant font-mono uppercase tracking-wider ml-2">QUICK_START.LOG</span>
+                  <span className="text-xs text-on-surface-variant font-mono uppercase tracking-wider ml-2">
+                    QUICK_START.LOG
+                  </span>
                 </div>
                 <div className="bg-terminal-bg p-5 font-mono text-xs space-y-3">
                   <p className="text-on-surface-variant">
@@ -430,7 +527,9 @@ export default function DocsPage() {
                   </p>
                   <p className="text-success-green">
                     <span className="text-secondary select-none">$ </span>
-                    <span className="select-all">echo &quot;Hello DarkCopy&quot; | curl --data-binary @- {API_DOMAIN}/api/new</span>
+                    <span className="select-all">
+                      echo &quot;Hello DarkCopy&quot; | curl --data-binary @- {API_DOMAIN}/api/new
+                    </span>
                   </p>
                   <p className="text-tertiary">{API_DOMAIN}/abc12345</p>
                   <div className="border-t border-surface-variant my-2" />
@@ -439,7 +538,9 @@ export default function DocsPage() {
                   </p>
                   <p className="text-success-green">
                     <span className="text-secondary select-none">$ </span>
-                    <span className="select-all">curl -F &quot;file=@report.pdf&quot; {API_DOMAIN}/api/upload</span>
+                    <span className="select-all">
+                      curl -F &quot;file=@report.pdf&quot; {API_DOMAIN}/api/upload
+                    </span>
                   </p>
                   <p className="text-tertiary">{API_DOMAIN}/f/file456</p>
                 </div>
@@ -458,7 +559,9 @@ export default function DocsPage() {
               </div>
               <div className="p-6 space-y-5 font-mono text-xs text-on-surface-variant leading-relaxed">
                 <p>
-                  DarkCopy supports zero-knowledge paste encryption. Payloads are encrypted <strong className="text-on-surface">entirely in the browser</strong> before reaching the server.
+                  DarkCopy supports zero-knowledge paste encryption. Payloads are encrypted{' '}
+                  <strong className="text-on-surface">entirely in the browser</strong> before reaching the
+                  server.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -468,20 +571,36 @@ export default function DocsPage() {
                     <p className="text-outline text-[11px]">256-bit key, 12-byte random IV</p>
                   </div>
                   <div className="border border-surface-variant rounded-lg p-4 bg-surface-container-low/50 space-y-2">
-                    <p className="text-tertiary font-bold text-[10px] uppercase tracking-widest">Key Transport</p>
+                    <p className="text-tertiary font-bold text-[10px] uppercase tracking-widest">
+                      Key Transport
+                    </p>
                     <p className="text-on-surface font-bold text-sm">URL Hash Fragment</p>
                     <p className="text-outline text-[11px]">Never sent to the server</p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-tertiary font-bold text-[10px] uppercase tracking-widest">How it works</p>
+                  <p className="text-tertiary font-bold text-[10px] uppercase tracking-widest">
+                    How it works
+                  </p>
                   <ol className="list-decimal list-inside space-y-1.5 text-on-surface-variant pl-1">
-                    <li>Browser generates a random 256-bit AES key via <code className="text-hot-pink">crypto.subtle.generateKey()</code></li>
+                    <li>
+                      Browser generates a random 256-bit AES key via{' '}
+                      <code className="text-hot-pink">crypto.subtle.generateKey()</code>
+                    </li>
                     <li>Content is encrypted with AES-GCM + random IV</li>
-                    <li>Ciphertext is submitted with <code className="text-hot-pink">is_encrypted: true</code></li>
-                    <li>The raw key is base64url-encoded and appended as a URL hash: <code className="text-success-green">#key=...</code></li>
-                    <li>Hash fragments are <strong className="text-on-surface">never sent in HTTP requests</strong>, the server only stores ciphertext</li>
+                    <li>
+                      Ciphertext is submitted with <code className="text-hot-pink">is_encrypted: true</code>
+                    </li>
+                    <li>
+                      The raw key is base64url-encoded and appended as a URL hash:{' '}
+                      <code className="text-success-green">#key=...</code>
+                    </li>
+                    <li>
+                      Hash fragments are{' '}
+                      <strong className="text-on-surface">never sent in HTTP requests</strong>, the server
+                      only stores ciphertext
+                    </li>
                   </ol>
                 </div>
               </div>
@@ -495,10 +614,15 @@ export default function DocsPage() {
               <div className="px-6 py-5 border-b border-surface-variant bg-surface-container-low/50">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <MethodBadge method={selectedEndpoint.method} className="text-xs px-3 py-1" />
-                  <code className="text-sm font-mono text-on-surface font-bold">{API_DOMAIN}{selectedEndpoint.path}</code>
+                  <code className="text-sm font-mono text-on-surface font-bold">
+                    {API_DOMAIN}
+                    {selectedEndpoint.path}
+                  </code>
                 </div>
                 <h2 className="font-display text-headline-sm text-on-surface">{selectedEndpoint.title}</h2>
-                <p className="text-xs font-mono text-on-surface-variant leading-relaxed mt-2">{selectedEndpoint.desc}</p>
+                <p className="text-xs font-mono text-on-surface-variant leading-relaxed mt-2">
+                  {selectedEndpoint.desc}
+                </p>
               </div>
 
               <div className="p-6 space-y-6">
@@ -555,7 +679,9 @@ export default function DocsPage() {
                   <div className="space-y-4">
                     {selectedEndpoint.examples.map((ex, i) => (
                       <div key={i} className="space-y-1.5">
-                        <p className="text-[10px] font-mono text-outline uppercase tracking-wider pl-1">{ex.label}</p>
+                        <p className="text-[10px] font-mono text-outline uppercase tracking-wider pl-1">
+                          {ex.label}
+                        </p>
                         <CodeBlock code={ex.code} />
                       </div>
                     ))}
@@ -564,9 +690,223 @@ export default function DocsPage() {
               </div>
             </section>
           )}
-
         </main>
       </div>
     </div>
   );
+}
+function DocCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1600);
+      })
+      .catch(() => setCopied(false));
+  };
+  return (
+    <div className="dc-doc-code">
+      <pre>
+        <code>{code}</code>
+      </pre>
+      <button type="button" onClick={copy} aria-label="Copy code">
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}
+
+function DocTable({ rows, showType = true }: { rows: Param[]; showType?: boolean }) {
+  return (
+    <div className="dc-doc-tablewrap">
+      <table className="dc-doc-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            {showType && <th>Type</th>}
+            <th>Required</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((p) => (
+            <tr key={p.name}>
+              <td>
+                <code>{p.name}</code>
+              </td>
+              {showType && <td className="dc-muted">{p.type}</td>}
+              <td>
+                {p.required ? (
+                  <span className="dc-req">Required</span>
+                ) : (
+                  <span className="dc-muted">Optional</span>
+                )}
+              </td>
+              <td>{p.desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MethodTag({ method }: { method: string }) {
+  return (
+    <span className="dc-method" data-method={method}>
+      {method}
+    </span>
+  );
+}
+
+function DocsModern() {
+  const [activeId, setActiveId] = useState('quick-start');
+  const selected = ENDPOINTS.find((ep) => ep.id === activeId);
+  const items = [
+    { id: 'quick-start', label: 'Quick start', method: 'INFO' },
+    { id: 'e2ee', label: 'Encryption', method: 'E2EE' },
+    ...ENDPOINTS.map((ep) => ({ id: ep.id, label: ep.title, method: ep.method })),
+  ];
+  return (
+    <Page>
+      <div className="dc-doc">
+        <header className="dc-doc-head">
+          <span className="dc-kicker">Developer API</span>
+          <h1>API documentation</h1>
+          <p>
+            Zero-registration REST API for creating pastes, uploading files, and managing encrypted content.
+            All endpoints are rate-limited per IP. No API keys required.
+          </p>
+          <dl className="dc-doc-facts">
+            <div>
+              <dt>Base URL</dt>
+              <dd>
+                <code>{API_DOMAIN}/api</code>
+              </dd>
+            </div>
+            <div>
+              <dt>Authentication</dt>
+              <dd>None required</dd>
+            </div>
+            <div>
+              <dt>Rate limit</dt>
+              <dd>Per IP address</dd>
+            </div>
+          </dl>
+        </header>
+        <div className="dc-doc-body">
+          <aside>
+            <nav aria-label="API sections" className="dc-doc-nav">
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={activeId === item.id ? 'true' : undefined}
+                  onClick={() => setActiveId(item.id)}
+                >
+                  <MethodTag method={item.method} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+          </aside>
+          <div className="dc-doc-main">
+            {activeId === 'quick-start' && (
+              <section>
+                <h2>Quick start</h2>
+                <p>Create a paste from your terminal, or upload a file in one request.</p>
+                <DocCode
+                  code={`echo "Hello DarkCopy" | curl --data-binary @- ${API_DOMAIN}/api/new\n# → ${API_DOMAIN}/abc12345\n\ncurl -F "file=@report.pdf" ${API_DOMAIN}/api/upload\n# → ${API_DOMAIN}/f/file456`}
+                />
+              </section>
+            )}
+            {activeId === 'e2ee' && (
+              <section>
+                <h2>End-to-end encryption</h2>
+                <p>
+                  DarkCopy supports zero-knowledge paste encryption. Payloads are encrypted{' '}
+                  <strong>entirely in the browser</strong> before reaching the server.
+                </p>
+                <div className="dc-doc-cards">
+                  <div>
+                    <small>Algorithm</small>
+                    <strong>AES-GCM</strong>
+                    <span>256-bit key, 12-byte random IV</span>
+                  </div>
+                  <div>
+                    <small>Key transport</small>
+                    <strong>URL hash fragment</strong>
+                    <span>Never sent to the server</span>
+                  </div>
+                </div>
+                <ol>
+                  <li>
+                    Browser generates a random 256-bit AES key via <code>crypto.subtle.generateKey()</code>
+                  </li>
+                  <li>Content is encrypted with AES-GCM and a random IV</li>
+                  <li>
+                    Ciphertext is submitted with <code>is_encrypted: true</code>
+                  </li>
+                  <li>
+                    The raw key is base64url-encoded and appended as a URL hash: <code>#key=...</code>
+                  </li>
+                  <li>Hash fragments are never sent in HTTP requests; the server only stores ciphertext</li>
+                </ol>
+              </section>
+            )}
+            {selected && (
+              <section>
+                <div className="dc-doc-ep">
+                  <MethodTag method={selected.method} />
+                  <code>
+                    {API_DOMAIN}
+                    {selected.path}
+                  </code>
+                </div>
+                <h2>{selected.title}</h2>
+                <p>{selected.desc}</p>
+                {selected.headers && selected.headers.length > 0 && (
+                  <>
+                    <h3>Request headers</h3>
+                    <DocTable rows={selected.headers} showType={false} />
+                  </>
+                )}
+                {selected.params && selected.params.length > 0 && (
+                  <>
+                    <h3>Parameters</h3>
+                    <DocTable rows={selected.params} />
+                  </>
+                )}
+                {selected.requestBody && (
+                  <>
+                    <h3>Request body</h3>
+                    <DocCode code={selected.requestBody} />
+                  </>
+                )}
+                {selected.responseBody && (
+                  <>
+                    <h3>Response</h3>
+                    <DocCode code={selected.responseBody} />
+                  </>
+                )}
+                <h3>Examples</h3>
+                {selected.examples.map((ex, i) => (
+                  <div key={i} className="dc-doc-example">
+                    <h4>{ex.label}</h4>
+                    <DocCode code={ex.code} />
+                  </div>
+                ))}
+              </section>
+            )}
+          </div>
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+export default function DocsPage() {
+  return useLegacyView() ? <LegacyDocs /> : <DocsModern />;
 }
