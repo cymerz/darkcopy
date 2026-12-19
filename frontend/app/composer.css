@@ -257,8 +257,15 @@ main:has(> .dc-page) {
   flex: 1;
   min-height: 0;
 }
-.dc-code:focus-within {
-  box-shadow: inset 2px 0 var(--warm);
+/* One continuous focus indicator around the editor, not inside the gutter. */
+.dc-editor:has(.dc-code textarea:focus-visible) {
+  border-color: color-mix(in srgb, var(--warm) 65%, var(--line));
+}
+.dc-code textarea:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .dc-editor:has(.dc-code textarea:focus-visible) { border-color: Highlight; }
 }
 .dc-code textarea,
 .dc-gutter {

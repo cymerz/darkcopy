@@ -1,0 +1,184 @@
+.dc-qr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  width: min(100%, 780px);
+  margin: clamp(12px, 10vh, 124px) auto 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--card);
+}
+.dc-qr-edit {
+  padding: clamp(24px, 4vw, 44px);
+  align-self: center;
+  min-width: 0;
+}
+.dc-qr h1 {
+  font:
+    700 clamp(21px, 2.3vw, 28px)/1.2 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.dc-qr p {
+  color: var(--sub);
+  margin: 8px 0 24px;
+  font-size: 14px;
+}
+.dc-qr p[role='alert'] {
+  color: var(--warm);
+  margin: 8px 0 0;
+}
+.dc-qr label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.dc-qr input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 0 12px;
+  height: 42px;
+  font:
+    14px Arial,
+    sans-serif;
+}
+.dc-qr input:focus-visible {
+  outline: none;
+  border-color: var(--warm);
+}
+.dc-qr input::placeholder {
+  color: var(--sub);
+}
+.dc-qr-buttons,
+.dc-qr small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+}
+.dc-qr-buttons button {
+  min-height: max(40px, var(--control));
+}
+.dc-qr small {
+  color: var(--sub);
+  font-size: 12px;
+  gap: 6px;
+  margin-top: 24px;
+}
+.dc-qr small svg {
+  width: 14px;
+}
+.dc-qr-output {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 36px 22px;
+  min-width: 0;
+  background: radial-gradient(ellipse at center, var(--tint), transparent 80%), var(--bar);
+  border-left: 1px solid var(--line);
+  color: var(--sub);
+  font:
+    12px var(--font-mono),
+    monospace;
+}
+.dc-qr-frame {
+  position: relative;
+  width: min(100%, 218px);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.dc-qr-frame::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 2px solid var(--warm);
+  border-radius: 14px;
+  clip-path: polygon(
+    0 0,
+    12% 0,
+    12% 12%,
+    88% 12%,
+    88% 0,
+    100% 0,
+    100% 12%,
+    88% 12%,
+    88% 88%,
+    100% 88%,
+    100% 100%,
+    88% 100%,
+    88% 88%,
+    12% 88%,
+    12% 100%,
+    0 100%,
+    0 88%,
+    12% 88%,
+    12% 12%,
+    0 12%
+  );
+  pointer-events: none;
+}
+.dc-qr canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  aspect-ratio: 1;
+}
+.dc-qr canvas[hidden] {
+  display: none;
+}
+.dc-qr-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--sub);
+  background: var(--card);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused]) .dc-qr canvas:not([hidden]) {
+    animation: qr-appear 0.18s ease-out;
+  }
+}
+@keyframes qr-appear {
+  from {
+    opacity: 0.6;
+    transform: scale(0.985);
+  }
+}
+@media (max-width: 710px) {
+  .dc-qr {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 460px;
+    margin-top: 8px;
+  }
+  .dc-qr-edit {
+    padding: 20px 16px;
+  }
+  .dc-qr input {
+    font-size: 16px;
+  }
+  .dc-qr p,
+  .dc-qr small {
+    margin-block: 8px 14px;
+  }
+  .dc-qr small {
+    margin: 14px 0 0;
+  }
+  .dc-qr-buttons button:first-child {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .dc-qr-output {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 26px 16px 16px;
+  }
+  .dc-qr-frame {
+    width: min(100%, 200px);
+  }
+}
