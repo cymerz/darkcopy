@@ -57,7 +57,7 @@ const REPORT_STATUS_LABELS: Record<string, string> = { pending: 'Pending', revie
 
 function TabBar({ tabs, current, onChange }: { tabs: { key: string; label: string; count?: number; alert?: boolean }[]; current: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex gap-1 border-b-2 border-surface-variant overflow-x-auto scrollbar-none whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
+    <div className="dc-admin-tabs flex gap-1 border-b-2 border-surface-variant overflow-x-auto scrollbar-none whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
       {tabs.map((t) => (
         <button key={t.key} type="button" onClick={() => onChange(t.key)}
           className={`shrink-0 min-h-[44px] px-4 py-2 text-xs font-mono uppercase tracking-wider transition-colors ${
@@ -102,24 +102,24 @@ function TokenGate() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-12">
+    <div className="dc-admin-gate mx-auto flex w-full max-w-md flex-col items-center px-4 py-12">
       <div className="w-full border-2 border-surface-variant bg-surface-container-lowest p-6 sm:p-8">
         <div className="mb-5 flex justify-center">
           <span className="text-3xl text-secondary font-mono">{'[!]'}</span>
         </div>
-        <h1 className="mb-1 text-center font-mono text-lg text-secondary uppercase tracking-wider">ADMIN ACCESS</h1>
-        <p className="mb-6 text-center text-xs font-mono text-on-surface-variant">ENTER ADMIN TOKEN TO CONTINUE.</p>
+        <h1 className="mb-1 text-center font-mono text-lg text-secondary uppercase tracking-wider">Admin access</h1>
+        <p className="mb-6 text-center text-xs font-mono text-on-surface-variant">Enter your admin token to continue.</p>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-2">
-            <label htmlFor="admin-token" className="text-label-caps text-secondary">ADMIN_TOKEN</label>
+            <label htmlFor="admin-token" className="text-label-caps text-secondary">Admin token</label>
             <input type="password" id="admin-token" value={token} onChange={(e) => setToken(e.target.value)}
               disabled={loading} autoComplete="off" autoFocus placeholder="********"
               className="w-full min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2.5 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary focus:shadow-[0_0_10px_rgba(76,215,246,0.2)] disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
-          {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">⚠ ERROR: {error}</p></div>}
+          {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">{error}</p></div>}
           <button type="submit" disabled={loading}
             className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px] disabled:opacity-60">
-            {loading ? <Busy inline label="Verifying" /> : '> LOGIN'}
+            {loading ? <Busy inline label="Verifying" /> : 'Sign in'}
           </button>
         </form>
       </div>
@@ -247,27 +247,27 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5" aria-hidden="true"><span className="w-2.5 h-2.5 rounded-full bg-success-green animate-terminal-blink" /></div>
-            <h1 className="font-mono text-sm text-secondary uppercase tracking-wider">{'>'} ADMIN PANEL</h1>
+            <h1 className="font-mono text-sm text-secondary uppercase tracking-wider">{'>'} Admin panel</h1>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <button type="button" onClick={handlePurge} disabled={loading || purging}
               className="inline-flex min-h-[44px] items-center justify-center border-2 border-tertiary text-tertiary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-tertiary hover:text-on-fill active:translate-y-[1px] disabled:opacity-60">
-              {purging ? <Busy inline label="Purging" /> : '> PURGE EXPIRED'}
+              {purging ? <Busy inline label="Purging" /> : 'Purge expired'}
             </button>
             <button type="button" onClick={reload} disabled={loading}
               className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
-              [ RELOAD ]
+              Reload
             </button>
             <button type="button" onClick={onLogout}
               className="inline-flex min-h-[44px] items-center justify-center border-2 border-hot-pink text-hot-pink px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-hot-pink hover:text-on-fill active:translate-y-[1px]">
-              [ LOGOUT ]
+              Log out
             </button>
           </div>
         </div>
       </div>
 
       {notice && <div role="status" className="border-2 border-success-green bg-success-green/10 px-4 py-3"><p className="text-sm font-mono text-success-green">✓ {notice}</p></div>}
-      {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">⚠ ERROR: {error}</p></div>}
+      {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">{error}</p></div>}
 
       <TabBar
         tabs={[
@@ -676,7 +676,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
         )}
         {error && (
           <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3">
-            <p className="text-sm font-mono text-error">⚠ ERROR: {error}</p>
+            <p className="text-sm font-mono text-error">{error}</p>
           </div>
         )}
 
@@ -767,8 +767,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
 export function AdminDashboard() {
   const token = useSyncExternalStore(subscribeToken, readStoredToken, () => null);
   const handleLogout = useCallback(() => { clearStoredToken(); }, []);
-  if (!token) return <TokenGate />;
-  return <Dashboard token={token} onLogout={handleLogout} />;
+  return <div className="dc-admin">{token ? <Dashboard token={token} onLogout={handleLogout} /> : <TokenGate />}</div>;
 }
 
 export default AdminDashboard;

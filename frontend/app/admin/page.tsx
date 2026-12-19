@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AdminDashboard } from '@/components/AdminDashboard';
+import { Page } from '@/components/event-horizon/Page';
 
 // Hidden admin route.
 //
@@ -24,5 +25,9 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default function AdminPage() {
-  return <AdminDashboard />;
+  return (
+    <Page>
+      <AdminDashboard />
+    </Page>
+  );
 }

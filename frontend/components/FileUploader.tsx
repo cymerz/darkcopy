@@ -25,7 +25,8 @@ interface FileUploaderProps {
   useDirectUpload?: boolean;
 }
 
-type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
+type UploadStatus = 'idle' | 'uploading' | 'finalizing' | 'success' | 'error';
+type UploadAttempt = { presign?: AbortController; xhr?: XMLHttpRequest; finalizing?: boolean };
 
 const VISIBILITY_LABELS: Record<string, string> = {
   public: 'PUBLIC',
@@ -60,12 +61,17 @@ export function FileUploader({
   const [uploadSpeed, setUploadSpeed] = useState<string>('');
   const [eta, setEta] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [cancelMessage, setCancelMessage] = useState('');
   const [uploadUrl, setUploadUrl] = useState<string>('');
   const [uploadedMd5, setUploadedMd5] = useState<string>('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const xhrRef = useRef<XMLHttpRequest | null>(null);
-  const uploadStartRef = useRef<number>(0);
+  const uploadButtonRef = useRef<HTMLButtonElement>(null);
+  const attemptRef = useRef<UploadAttempt | null>(null);
+
+  useEffect(() => {
+    if (cancelMessage) uploadButtonRef.current?.focus();
+  }, [cancelMessage]);
 
   useEffect(() => {
     const image = preview.current;
@@ -75,7 +81,8 @@ export function FileUploader({
     image.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file, showImage, status]);
-  const isUploading = status === 'uploading';
+  const isFinalizing = status === 'finalizing';
+  const isUploading = status === 'uploading' || isFinalizing;
   const isFormDisabled = isUploading || disabled;
 
   const dirty =
@@ -84,17 +91,18 @@ export function FileUploader({
       file || password || visibility !== initialVisibility || expiresIn !== preferredExpiry(expiryOptions),
     );
   useDraftGuard(dirty);
-  const active = useRef(true);
   useEffect(() => {
-    active.current = true;
     return () => {
-      active.current = false;
-      xhrRef.current?.abort();
+      const attempt = attemptRef.current;
+      attemptRef.current = null;
+      attempt?.presign?.abort();
+      if (!attempt?.finalizing) attempt?.xhr?.abort();
     };
   }, []);
 
   const selectFile = (selected: File) => {
     setFile(selected);
+    setCancelMessage('');
     setStatus('idle');
     setProgress(0);
     setUploadSpeed('');
@@ -126,26 +134,59 @@ export function FileUploader({
     if (!isFormDisabled) fileInputRef.current?.click();
   };
 
+  const cancelUpload = () => {
+    const attempt = attemptRef.current;
+    if (!attempt || attempt.finalizing) return;
+    // Invalidate before abort: abort events may be dispatched synchronously.
+    attemptRef.current = null;
+    attempt.presign?.abort();
+    attempt.xhr?.abort();
+    setStatus('idle');
+    setProgress(undefined);
+    setUploadSpeed('');
+    setEta('');
+    setCancelMessage(useDirectUpload
+      ? 'Upload stopped in your browser. No share link was created.'
+      : 'Upload stopped in your browser. The server may already have received the file.');
+  };
+
   const handleUpload = () => {
-    if (!file || isFormDisabled || file.size > maxFileSize || !visibility) return;
+    if (!file || isFormDisabled || attemptRef.current || file.size > maxFileSize || !visibility) return;
     if (visibility === 'password_protected' && !password) {
       setError('Enter a password to upload.');
       return;
     }
+    const attempt: UploadAttempt = {};
+    attemptRef.current = attempt;
+    const isCurrent = () => attemptRef.current === attempt;
+    const started = Date.now();
     setStatus('uploading');
     setProgress(undefined);
     setUploadSpeed('');
     setEta('');
     setError(null);
+    setCancelMessage('');
     setUploadUrl('');
     setUploadedMd5('');
-    uploadStartRef.current = Date.now();
 
+    const finalize = () => {
+      if (!isCurrent() || attempt.finalizing) return;
+      attempt.finalizing = true;
+      setProgress(100);
+      setUploadSpeed('');
+      setEta('');
+      setStatus('finalizing');
+    };
     const onProgress = (e: ProgressEvent) => {
+      if (!isCurrent() || attempt.finalizing) return;
       if (e.lengthComputable && e.total > 0) {
+        if (!useDirectUpload && e.loaded >= e.total) {
+          finalize();
+          return;
+        }
         setProgress(Math.min(100, Math.floor((e.loaded / e.total) * 100)));
 
-        const duration = (Date.now() - uploadStartRef.current) / 1000;
+        const duration = (Date.now() - started) / 1000;
         if (duration > 0.1 && e.loaded > 0) {
           const bps = e.loaded / duration;
           setUploadSpeed(formatFileSize(bps) + '/s');
@@ -165,28 +206,29 @@ export function FileUploader({
       }
     };
     const onError = (msg: string) => {
+      if (!isCurrent()) return;
+      attemptRef.current = null;
       setError(msg);
       setStatus('error');
     };
     const onSuccess = (raw: string) => {
-      if (!active.current) return;
+      if (!isCurrent()) return;
       try {
         const url = new URL(raw, window.location.origin);
         if (!/^https?:$/.test(url.protocol) || !/^\/f\/[^/]+$/.test(url.pathname)) {
           return onError('Invalid file link.');
         }
+        attemptRef.current = null;
         setUploadUrl(url.href);
         setStatus('success');
       } catch {
         onError('Invalid file link.');
       }
     };
-    const onAbort = () => {
-      xhrRef.current = null;
-      if (active.current) setStatus('idle');
-    };
 
     if (useDirectUpload) {
+      const presign = new AbortController();
+      attempt.presign = presign;
       presignUpload({
         filename: file.name,
         size_bytes: file.size,
@@ -194,21 +236,23 @@ export function FileUploader({
         visibility,
         password: visibility === 'password_protected' ? password : '',
         expires_in: expiresIn,
-      })
+      }, presign.signal)
         .then((presignData) => {
-          if (!active.current) return;
+          if (!isCurrent()) return;
+          attempt.presign = undefined;
           const xhr = new XMLHttpRequest();
-          xhrRef.current = xhr;
-          xhr.onabort = onAbort;
+          attempt.xhr = xhr;
           xhr.upload.onprogress = onProgress;
           xhr.onload = () => {
-            xhrRef.current = null;
+            if (!isCurrent()) return;
+            attempt.xhr = undefined;
             if (xhr.status === 200 || xhr.status === 201 || xhr.status === 204) {
               const etag = xhr.getResponseHeader('ETag');
               const md5Hash = etag ? etag.replace(/['"]/g, '').toLowerCase() : '';
               if (md5Hash) setUploadedMd5(md5Hash);
 
-              setProgress(100);
+              // The PUT alone cannot create a share link. Registration can.
+              finalize();
               registerUploadedFile({
                 slug: presignData.slug,
                 filename: file.name,
@@ -226,18 +270,12 @@ export function FileUploader({
                 .catch((err) => onError(err.message || 'Registration failed.'));
             } else onError('Failed to upload file to storage.');
           };
-          xhr.onerror = () => {
-            xhrRef.current = null;
-            onError('Network error during upload.');
-          };
+          xhr.onerror = () => onError('Network error during upload.');
           xhr.open('PUT', presignData.upload_url);
           xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
           xhr.send(file);
         })
-        .catch((err) => {
-          xhrRef.current = null;
-          onError(err.message || 'Presign failed.');
-        });
+        .catch((err) => onError(err.message || 'Presign failed.'));
     } else {
       const formData = new FormData();
       formData.append('file', file);
@@ -246,11 +284,12 @@ export function FileUploader({
       if (visibility === 'password_protected') formData.append('password', password);
 
       const xhr = new XMLHttpRequest();
-      xhrRef.current = xhr;
-      xhr.onabort = onAbort;
+      attempt.xhr = xhr;
       xhr.upload.onprogress = onProgress;
+      // The proxy POST can publish on its own once its request body is sent.
+      xhr.upload.onload = finalize;
       xhr.onload = () => {
-        xhrRef.current = null;
+        if (!isCurrent()) return;
         if (xhr.status === 201) {
           try {
             const result: UploadResponse = JSON.parse(xhr.responseText);
@@ -272,10 +311,7 @@ export function FileUploader({
         } catch {}
         onError(msg);
       };
-      xhr.onerror = () => {
-        xhrRef.current = null;
-        onError('Network error during upload.');
-      };
+      xhr.onerror = () => onError('Network error during upload.');
       xhr.open('POST', '/api/upload');
       xhr.setRequestHeader('Accept', 'application/json');
       xhr.send(formData);
@@ -284,6 +320,7 @@ export function FileUploader({
 
   const resetForAnother = () => {
     setFile(null);
+    setCancelMessage('');
     setStatus('idle');
     setProgress(0);
     setError(null);
@@ -308,7 +345,7 @@ export function FileUploader({
     );
 
   const motion = isUploading
-    ? progress === 100
+    ? isFinalizing
       ? 'finalizing'
       : 'uploading'
     : isDragging
@@ -316,6 +353,17 @@ export function FileUploader({
       : error
         ? 'error'
         : 'idle';
+  const cancelButton = status === 'uploading' && (
+    <button
+      type="button"
+      onClick={cancelUpload}
+      className={legacy
+        ? 'inline-flex min-h-[44px] items-center border-2 border-surface-variant px-4 py-2 font-mono text-sm text-on-surface hover:border-secondary'
+        : 'dc-more min-h-[44px]'}
+    >
+      Cancel upload
+    </button>
+  );
   if (legacy)
     return (
       <div className="space-y-6">
@@ -464,7 +512,7 @@ export function FileUploader({
         {isUploading && (
           <div className="space-y-2" aria-live="polite">
             <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
-              <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
+              <span className="uppercase">{isFinalizing ? 'FINALIZING...' : 'UPLOADING...'}</span>
               <div className="flex items-center gap-3">
                 {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
                 {eta && <span className="text-on-surface-variant">{eta}</span>}
@@ -495,7 +543,9 @@ export function FileUploader({
 
         {/* Upload button */}
         <div>
+          <div className="flex flex-wrap gap-2">
           <button
+            ref={uploadButtonRef}
             type="button"
             onClick={handleUpload}
             disabled={!file || isFormDisabled || file.size > maxFileSize}
@@ -517,8 +567,11 @@ export function FileUploader({
                 />
               </svg>
             )}
-            {isUploading ? (progress === 100 ? 'FINALIZING...' : 'UPLOADING...') : '> UPLOAD'}
+            {isUploading ? (isFinalizing ? 'FINALIZING...' : 'UPLOADING...') : '> UPLOAD'}
           </button>
+          {cancelButton}
+          </div>
+          <p aria-live="polite" role={cancelMessage ? 'status' : undefined}>{cancelMessage}</p>
         </div>
       </div>
     );
@@ -529,12 +582,13 @@ export function FileUploader({
         {file && (
           <div className="dc-action">
             <button
+              ref={uploadButtonRef}
               type="button"
               className="dc-primary"
               onClick={handleUpload}
               disabled={isFormDisabled || !visibility || file.size > maxFileSize}
             >
-              {isUploading ? (progress === 100 ? 'Finalizing...' : 'Uploading...') : 'Upload file'}
+              {isUploading ? (isFinalizing ? 'Finalizing...' : 'Uploading...') : 'Upload file'}
               <Icon name="go" />
             </button>
           </div>
@@ -607,7 +661,7 @@ export function FileUploader({
       {isUploading && (
         <div className="space-y-2" aria-live="polite">
           <div className="flex items-center justify-between text-xs font-mono flex-wrap gap-2">
-            <Busy inline label={progress === 100 ? 'Finalizing' : 'Uploading'} />
+            <Busy inline label={isFinalizing ? 'Finalizing' : 'Uploading'} />
             <div className="flex items-center gap-3">
               {uploadSpeed && <span>{uploadSpeed}</span>}
               {eta && <span>{eta}</span>}
@@ -627,9 +681,11 @@ export function FileUploader({
               style={{ width: progress == null ? '30%' : `${progress}%` }}
             />
           </div>
+          {cancelButton}
         </div>
       )}
 
+      <p aria-live="polite" role={cancelMessage ? 'status' : undefined}>{cancelMessage}</p>
       {error && <p role="alert">{error}</p>}
     </div>
   );
