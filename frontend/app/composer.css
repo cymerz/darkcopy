@@ -248,6 +248,14 @@ main:has(> .dc-page) {
   width: 100%;
   opacity: 0;
 }
+/* The native control stays invisible; dim the visible label instead. */
+.dc-page .dc-pick select:disabled {
+  opacity: 0;
+}
+.dc-pick:has(select:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .dc-tools [aria-pressed='true'] {
   color: var(--warm);
   background: var(--tint);

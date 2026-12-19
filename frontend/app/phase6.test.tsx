@@ -54,6 +54,7 @@ test('classic docs keep the terminal interface', () => {
 test('modern terms use the new layout; classic stays terminal', () => {
   const { rerender, container } = render(<TosContent />);
   expect(screen.getByRole('heading', { name: 'Terms of Service' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Acceptance' })).toHaveAttribute('href', '#terms-1');
   expect(container.querySelector('.dc-page')).not.toBeNull();
   rerender(
     <ViewMode legacy>
@@ -69,6 +70,7 @@ test('search modern lists pastes and files, with empty and error states', () => 
   expect(screen.getByRole('link', { name: /Hello paste/ })).toHaveAttribute('href', '/abc');
   expect(screen.getByRole('link', { name: /hello\.txt/ })).toHaveAttribute('href', '/f/f1');
   expect(screen.getByRole('search')).toBeVisible();
+  expect(screen.getByText('2 results')).toBeVisible();
   rerender(<SearchView {...hits} query="" pastes={[]} files={[]} />);
   expect(screen.getByText(/Type a keyword/)).toBeVisible();
   rerender(<SearchView {...hits} errorMsg="Search failed." />);

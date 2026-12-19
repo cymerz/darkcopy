@@ -86,9 +86,14 @@ export function TosContent() {
             or implied.
           </p>
         </header>
-        <div className="dc-prose-grid">
-          {SECTIONS.map((s) => (
-            <section key={s.title}>
+        <div className="dc-terms-layout">
+          <nav className="dc-terms-nav" aria-label="Terms sections">
+            <p>On this page</p>
+            <ol>{SECTIONS.map((section, index) => <li key={section.title}><a href={`#terms-${index + 1}`}>{section.title.slice(3)}</a></li>)}</ol>
+          </nav>
+          <div className="dc-prose-grid">
+          {SECTIONS.map((s, index) => (
+            <section key={s.title} id={`terms-${index + 1}`}>
               <h2>{s.title}</h2>
               <p>{s.body}</p>
               {s.items && (
@@ -100,6 +105,7 @@ export function TosContent() {
               )}
             </section>
           ))}
+          </div>
         </div>
       </article>
     </Page>

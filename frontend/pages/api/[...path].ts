@@ -86,6 +86,7 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
   );
 
   proxyReq.on('error', (err) => {
+    if (res.destroyed) return;
     console.error(`[Proxy Error] Failed to connect to backend at ${targetUrl}:`, err);
     res.writeHead(502, { 'Content-Type': 'application/json' });
     res.end(
@@ -94,6 +95,12 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
         code: 'BACKEND_ERROR',
       })
     );
+  });
+
+  // A pipe does not destroy its destination when the incoming body is aborted.
+  // Leave fully received requests alone: the backend may already be committing them.
+  req.on('close', () => {
+    if (!req.complete) proxyReq.destroy();
   });
 
   // Pipe the raw request stream directly into the backend request

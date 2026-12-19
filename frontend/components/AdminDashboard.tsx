@@ -57,7 +57,7 @@ const REPORT_STATUS_LABELS: Record<string, string> = { pending: 'Pending', revie
 
 function TabBar({ tabs, current, onChange }: { tabs: { key: string; label: string; count?: number; alert?: boolean }[]; current: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex gap-1 border-b-2 border-surface-variant overflow-x-auto scrollbar-none whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
+    <div className="dc-admin-tabs flex gap-1 border-b-2 border-surface-variant overflow-x-auto scrollbar-none whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
       {tabs.map((t) => (
         <button key={t.key} type="button" onClick={() => onChange(t.key)}
           className={`shrink-0 min-h-[44px] px-4 py-2 text-xs font-mono uppercase tracking-wider transition-colors ${
@@ -102,7 +102,7 @@ function TokenGate() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 py-12">
+    <div className="dc-admin-gate mx-auto flex w-full max-w-md flex-col items-center px-4 py-12">
       <div className="w-full border-2 border-surface-variant bg-surface-container-lowest p-6 sm:p-8">
         <div className="mb-5 flex justify-center">
           <span className="text-3xl text-secondary font-mono">{'[!]'}</span>

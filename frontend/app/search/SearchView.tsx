@@ -124,6 +124,8 @@ export function SearchView({ query, pastes, files, errorMsg }: Props) {
         ) : pastes.length === 0 && files.length === 0 ? (
           <p className="dc-find-note">No results for &ldquo;{query}&rdquo;.</p>
         ) : (
+          <div className="dc-find-results">
+          <p className="dc-find-summary"><strong>{pastes.length + files.length} {pastes.length + files.length === 1 ? 'result' : 'results'}</strong> for &ldquo;{query}&rdquo;</p>
           <div className="dc-find-cols">
             <section aria-label="Pastes">
               <h2>
@@ -175,6 +177,7 @@ export function SearchView({ query, pastes, files, errorMsg }: Props) {
                 {files.length === 0 && <li className="dc-find-empty">No files found.</li>}
               </ul>
             </section>
+          </div>
           </div>
         )}
       </div>

@@ -19,8 +19,8 @@
 
 /* Terms */
 .dc-prose {
-  max-width: 880px;
-  margin: clamp(12px, 6vh, 64px) auto 0;
+  max-width: 980px;
+  margin: clamp(8px, 3vh, 32px) auto 0;
 }
 .dc-prose-head {
   max-width: 640px;
@@ -32,7 +32,7 @@
   margin: 0;
   color: var(--ink);
   font:
-    700 clamp(28px, 4vw, 42px) / 1.1 var(--font-display),
+    700 clamp(27px, 3vw, 36px) / 1.1 var(--font-display),
     sans-serif;
   letter-spacing: -0.045em;
 }
@@ -79,8 +79,8 @@
 
 /* Search */
 .dc-find {
-  max-width: 880px;
-  margin: clamp(12px, 6vh, 64px) auto 0;
+  max-width: 980px;
+  margin: clamp(8px, 3vh, 32px) auto 0;
 }
 .dc-find-form {
   display: flex;
@@ -106,7 +106,7 @@
   background: transparent;
   color: var(--ink);
   font:
-    15px var(--ui) / 1.4 Arial,
+    15px/1.4 Arial,
     sans-serif;
 }
 .dc-find-form input::placeholder {
@@ -619,6 +619,83 @@
   border-radius: 8px;
 }
 
+/* Keep related content together rather than drawing a card around every row. */
+.dc-terms-layout {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.dc-terms-nav {
+  position: sticky;
+  top: 16px;
+  padding: 8px 0;
+  color: var(--sub);
+}
+.dc-terms-nav p, .dc-doc-index {
+  display: block;
+  margin-bottom: 6px;
+  padding: 5px 9px;
+  color: var(--sub);
+  font: 600 11px/1.35 var(--font-mono), monospace;
+}
+.dc-terms-nav a {
+  display: block;
+  padding: 8px 9px;
+  border-radius: 6px;
+}
+.dc-terms-nav a:hover {
+  color: var(--warm);
+  background: var(--tint);
+}
+.dc-prose-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  background: var(--card);
+}
+.dc-prose-grid > section {
+  scroll-margin-top: 16px;
+  padding: clamp(16px, 3vw, 25px);
+}
+.dc-prose-grid > section + section { border-top: 1px solid var(--line); }
+.dc-prose-grid :is(p, li) { max-width: 68ch; }
+.dc-find-summary {
+  margin-top: 22px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.dc-find-summary strong { color: var(--ink); }
+.dc-find-cols { margin-top: 12px; }
+.dc-find-cols section {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.dc-find-cols h2 {
+  margin: 0;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.dc-find-cols ul { gap: 0; }
+.dc-find-cols li + li { border-top: 1px solid var(--line); }
+.dc-find-cols a, .dc-find-cols .dc-find-empty { border: 0; border-radius: 0; }
+.dc-find-cols a:focus-visible { outline-offset: -2px; }
+.dc-find-cols li:last-child a { border-radius: 0 0 11px 11px; }
+.dc-doc-ep code, .dc-doc-main ol code { overflow-wrap: anywhere; }
+.dc-page .dc-admin-gate { padding-inline: 0; }
+.dc-page .dc-admin-gate form button { background: var(--warm); color: rgb(var(--color-on-fill)); }
+.dc-page .dc-admin-gate form button:hover { filter: brightness(1.09); }
+.dc-page .dc-admin-tabs { gap: 4px; }
+.dc-page .dc-admin-tabs button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .dc-terms-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .dc-terms-nav { position: static; padding: 0; }
+  .dc-terms-nav ol { display: flex; flex-wrap: wrap; gap: 5px; }
+  .dc-terms-nav a { padding-block: 10px; background: var(--bar); }
+  .dc-doc-nav button { min-height: 44px; }
+}
+
 @media (max-width: 760px) {
   .dc-prose-grid,
   .dc-find-cols,
@@ -637,7 +714,7 @@
   .dc-doc-nav button {
     flex: none;
   }
-  .dc-doc-nav button span:last-child {
+  .dc-doc-index {
     display: none;
   }
   .dc-find-form input {

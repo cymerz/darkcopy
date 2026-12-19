@@ -68,6 +68,11 @@ main:has(> .horizon) { max-width: none; padding: 0; }
 .eh-feed-heading h2 { font-size: clamp(26px, 3vw, 44px); letter-spacing: -.05em; font-weight: 600; margin-right: auto; color: var(--ink); }
 .horizon form { border-radius: 28px; border: 1px solid var(--line); padding-left: 18px; }
 .horizon form input { background: transparent; color: var(--ink); width: min(54vw, 225px); }
+.horizon form input:focus-visible { outline: none; }
+.horizon form:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .horizon form:has(input:focus-visible) { outline-color: Highlight; }
+}
 .horizon form button { width: 44px; height: 44px; }
 .eh-filters { gap: 16px; margin: 18px 0; }
 .eh-filters button { min-height: 44px; min-width: 44px; border-bottom: 2px solid transparent; }

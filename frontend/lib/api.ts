@@ -226,11 +226,12 @@ export interface RegisterUploadedFilePayload {
 /**
  * POST /upload/presign — Request a pre-signed URL for direct S3 upload.
  */
-export async function presignUpload(data: PresignUploadPayload): Promise<PresignUploadResponse> {
+export async function presignUpload(data: PresignUploadPayload, signal?: AbortSignal): Promise<PresignUploadResponse> {
   return apiFetch<PresignUploadResponse>('/upload/presign', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
+    signal,
   });
 }
 

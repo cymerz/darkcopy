@@ -799,6 +799,7 @@ function DocsModern() {
         <div className="dc-doc-body">
           <aside>
             <nav aria-label="API sections" className="dc-doc-nav">
+              <span className="dc-doc-index">Browse reference</span>
               {items.map((item) => (
                 <button
                   key={item.id}
