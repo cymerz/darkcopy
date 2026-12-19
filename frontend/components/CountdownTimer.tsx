@@ -1,28 +1,35 @@
 'use client';
-
-import { useEffect, useState } from 'react';
+import { useContext, useLayoutEffect, useState } from 'react';
+import { ExpiryDeadline } from './event-horizon/Expiry';
 import { formatRemainingTime } from '@/lib/utils';
 
-interface CountdownTimerProps {
-  remainingSeconds: number;
-}
-
-export function CountdownTimer({ remainingSeconds }: CountdownTimerProps) {
+export function CountdownTimer({ remainingSeconds }: { remainingSeconds: number }) {
+  const sharedDeadline = useContext(ExpiryDeadline);
   const [seconds, setSeconds] = useState(remainingSeconds);
-  const [prevRemaining, setPrevRemaining] = useState(remainingSeconds);
-  if (prevRemaining !== remainingSeconds) { setPrevRemaining(remainingSeconds); setSeconds(remainingSeconds); }
-
-  useEffect(() => {
-    if (remainingSeconds <= 0) return;
-    const id = setInterval(() => { setSeconds((prev) => { const n = prev - 60; if (n <= 0) { clearInterval(id); return 0; } return n; }); }, 60000);
-    return () => clearInterval(id);
-  }, [remainingSeconds]);
-
+  useLayoutEffect(() => {
+    const deadline = sharedDeadline ?? Date.now() + remainingSeconds * 1000;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      clearTimeout(timer);
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSeconds(left);
+      if (left > 0) timer = setTimeout(tick, left <= 60 ? 1000 : ((left % 60) + 1) * 1000);
+    };
+    tick();
+    window.addEventListener('pageshow', tick);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pageshow', tick);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [remainingSeconds, sharedDeadline]);
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-mono text-tertiary border border-tertiary px-2 py-0.5" aria-live="polite">
-      <span className="animate-terminal-blink">⏱</span> {formatRemainingTime(seconds)}
+    <span className="dv-time" role="timer">
+      {seconds > 0 && seconds < 60
+        ? `${seconds} second${seconds === 1 ? '' : 's'} remaining`
+        : formatRemainingTime(seconds)}
     </span>
   );
 }
-
 export default CountdownTimer;

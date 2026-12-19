@@ -38,12 +38,12 @@ export default function PasteUnlockPage({
   const [paste, setPaste] = useState<PasteViewResponse | null>(null);
 
   return (
-    <section>
+    <>
       {paste ? (
         <PasteViewer paste={paste} />
       ) : (
         <PasswordGate slug={slug} resourceType="paste" onUnlock={setPaste} />
       )}
-    </section>
+    </>
   );
 }

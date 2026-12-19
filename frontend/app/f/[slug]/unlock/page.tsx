@@ -31,8 +31,8 @@ export default async function FileUnlockPage({
   const { slug } = await params;
 
   return (
-    <section>
+    <>
       <PasswordGate slug={slug} resourceType="file" />
-    </section>
+    </>
   );
 }

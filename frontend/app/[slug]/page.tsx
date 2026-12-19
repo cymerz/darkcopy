@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Expiry } from '@/components/event-horizon/Expiry';
 import { notFound, redirect } from 'next/navigation';
 
 import { getPaste } from '@/lib/api';
@@ -11,62 +11,6 @@ export const metadata = { title: 'View Paste' };
 // see the current state of the paste rather than a cached snapshot.
 export const dynamic = 'force-dynamic';
 
-/**
- * Self-contained "expired paste" view rendered for HTTP 410 responses.
- *
- * Kept inline (no shared component dependency) so this page can always render
- * the expired state even before the dedicated error components (task 13.x)
- * exist. Task 13.3 will refine the canonical expired page; the messaging here
- * mirrors Req 3.9 ("Paste Expired") and Req 7.2 (explanation that the
- * content was auto-deleted, plus a "Back to Home" action).
- */
-function ExpiredPaste() {
-  return (
-    <div
-      role="alert"
-      className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center"
-    >
-      <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-800 p-8">
-        {/* Illustrative clock icon */}
-        <span
-          aria-hidden="true"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-accent dark:text-accent-hover"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-7 w-7"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-        </span>
-
-        <div className="space-y-2">
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-            Paste Expired
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            This paste has expired and was automatically deleted by the system,
-            so it is no longer available.
-          </p>
-        </div>
-
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent-hover focus-visible:ring-offset-2 focus-visible:ring-offset-dark-800"
-        >
-          Back to Home
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 /**
  * Paste view page (Server Component, Next.js 16 async params).
@@ -101,7 +45,7 @@ export default async function PasteViewPage({
   } catch (error) {
     if (error instanceof APIError) {
       if (error.status === 404) notFound();
-      if (error.status === 410) return <ExpiredPaste />;
+      if (error.status === 410) return <Expiry kind="Paste" seconds={0} />;
       // 401 indicates a password-protected paste (Req 3.10). apiFetch discards
       // the response body, so the status is the signal to gate via /unlock.
       if (error.status === 401) redirect(`/${slug}/unlock`);
@@ -111,5 +55,10 @@ export default async function PasteViewPage({
     throw error;
   }
 
+  // Keep expired content out of the serialized client component props, too.
+  if ((paste.remaining_seconds != null && paste.remaining_seconds <= 0) ||
+      (paste.expires_at && Date.parse(paste.expires_at) <= Date.now())) {
+    return <Expiry kind="Paste" seconds={0} />;
+  }
   return <PasteViewer paste={paste} />;
 }
