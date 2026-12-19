@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 import { useRef, useState, useEffect } from 'react';
 import { clearFork, peekFork } from './event-horizon/fork';
 import { Icon } from './event-horizon/Workspace';
@@ -214,7 +216,7 @@ export function PasteForm({ languages, expiryOptions, disabled }: PasteFormProps
         />
         <div className="dc-action">
           <button className="dc-primary" type="submit" disabled={isFormDisabled}>
-            {isSubmitting ? 'Creating...' : 'Create paste'} <Icon name="go" />
+            {isSubmitting ? <Busy inline label="Creating" /> : <>Create paste <Icon name="go" /></>}
           </button>
         </div>
       </div>

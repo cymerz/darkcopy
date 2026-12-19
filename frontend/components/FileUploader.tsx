@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './event-horizon/Workspace';
 import { preferredExpiry, ShareSettings } from './event-horizon/ShareSettings';
@@ -423,16 +425,16 @@ export function FileUploader({
       {/* Progress */}
       {isUploading && (
         <div className="space-y-2" aria-live="polite">
-          <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
-            <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
+          <div className="flex items-center justify-between text-xs font-mono flex-wrap gap-2">
+            <Busy inline label={progress === 100 ? 'Finalizing' : 'Uploading'} />
             <div className="flex items-center gap-3">
-              {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
-              {eta && <span className="text-on-surface-variant">{eta}</span>}
-              {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
+              {uploadSpeed && <span>{uploadSpeed}</span>}
+              {eta && <span>{eta}</span>}
+              {progress != null && <span className="font-bold">{progress}%</span>}
             </div>
           </div>
           <div
-            className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg"
+            className="w-full overflow-hidden"
             role="progressbar"
             aria-label="Upload progress"
             aria-valuenow={progress}
@@ -440,7 +442,7 @@ export function FileUploader({
             aria-valuemax={100}
           >
             <div
-              className="h-full bg-secondary transition-[width] duration-150 ease-out"
+              className="h-full transition-[width] duration-150 ease-out"
               style={{ width: progress == null ? '30%' : `${progress}%` }}
             />
           </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -181,7 +183,7 @@ function ActivePaste({ paste }: PasteViewerProps) {
           disabled={revealing}
           className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-tertiary text-tertiary px-8 py-3 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-tertiary hover:text-on-fill active:translate-y-[2px] disabled:opacity-55 disabled:cursor-not-allowed"
         >
-          {revealing ? 'REVEALING...' : 'REVEAL PASTE'}
+          {revealing ? <Busy inline label="Revealing" /> : 'REVEAL PASTE'}
         </button>
       </div>
     );
@@ -280,7 +282,7 @@ function ActivePaste({ paste }: PasteViewerProps) {
         </Link>
         <button type="button" onClick={handleFork} disabled={isForking}
           className="inline-flex min-h-[44px] items-center justify-center gap-1.5 border-2 border-surface-variant bg-surface-container-low px-3 py-1.5 text-xs font-mono text-on-surface-variant transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
-          {isForking ? 'LOADING...' : 'FORK'}
+          {isForking ? <Busy inline label="Loading" /> : 'FORK'}
         </button>
         <div className="mx-1 h-5 w-px bg-surface-variant" aria-hidden="true" />
         {!paste.is_encrypted && (

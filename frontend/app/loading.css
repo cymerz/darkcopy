@@ -1,0 +1,252 @@
+/* Suppress legacy chrome before the first streamed segment, not just after hydration. */
+body:not(:has(main > :not(script, template, [hidden]))) > :is(header, footer),
+body:has(main .eh-route) > :is(header, footer) {
+  display: none;
+}
+main:has(.eh-route) {
+  max-width: none;
+  padding: 0;
+}
+.eh-route {
+  --sky: #faf7f3;
+  --peach: #a64017;
+  --ghost: #53201212;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--sky);
+  color: #4c3731;
+}
+.dark .eh-route,
+.eh-route[data-loading='home'] {
+  --sky: #0c0b10;
+  --peach: #ffbc95;
+  --ghost: #ffdecc14;
+  color: #f8e6dc;
+}
+.eh-route::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.34;
+  background:
+    radial-gradient(ellipse at center, #fb8c501f, transparent 55%),
+    url(/eh-sky.webp) center/cover;
+}
+html:not(.dark) .eh-route:not([data-loading='home'])::before {
+  opacity: 0.035;
+}
+.eh-route[data-loading='home']::before {
+  background: url(/horizon-wide.webp) center/cover;
+  opacity: 0.3;
+}
+.eh-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--ghost);
+}
+.eh-progress::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  margin: auto;
+  background: linear-gradient(90deg, transparent, var(--peach), transparent);
+  filter: drop-shadow(0 0 4px var(--peach));
+}
+.eh-busy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 0;
+  font:
+    13px/1.4 Arial,
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.eh-route .eh-busy {
+  flex-direction: column;
+  gap: 20px;
+  font:
+    12px var(--font-mono),
+    monospace;
+}
+.eh-inline {
+  display: inline-flex;
+  gap: 7px;
+  padding: 0;
+  font: inherit;
+  vertical-align: middle;
+}
+.eh-orb {
+  display: inline-block;
+  flex: none;
+  position: relative;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--peach, #ffbc95);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-top-color: currentColor;
+}
+.eh-orb::before,
+.eh-orb::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+.eh-orb::before {
+  width: 15%;
+  height: 15%;
+  top: -8%;
+  left: 42%;
+}
+.eh-orb::after {
+  inset: 32%;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.eh-inline .eh-orb {
+  width: 1em;
+  color: inherit;
+}
+.eh-route .eh-orb {
+  width: 52px;
+}
+.eh-placeholder {
+  position: absolute;
+  z-index: -1;
+  width: min(84%, 1100px);
+  opacity: 0.7;
+}
+.eh-ghost-title,
+.eh-placeholder i {
+  display: block;
+  background: var(--ghost);
+  border-radius: 6px;
+  height: 14px;
+}
+.eh-ghost-title {
+  width: 28%;
+  height: 24px;
+  margin-bottom: 18px;
+}
+.eh-ghost-panel {
+  height: clamp(210px, calc(100dvh - 215px), 740px);
+  padding: 22px;
+  border: 1px solid var(--ghost);
+  border-radius: 14px;
+}
+.eh-ghost-panel i {
+  width: 24%;
+  height: 9px;
+  margin-bottom: 12px;
+}
+.eh-ghost-panel i + i {
+  width: 34%;
+}
+.eh-ghost-panel i:last-child {
+  width: 17%;
+}
+.eh-ghost-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.eh-ghost-actions i {
+  width: 18%;
+  max-width: 112px;
+  height: 34px;
+}
+:is([data-loading='upload'], [data-loading='file'], [data-loading='unlock'], [data-loading='qr'])
+  .eh-placeholder {
+  max-width: 680px;
+}
+:is([data-loading='upload'], [data-loading='file'], [data-loading='unlock'], [data-loading='qr'])
+  .eh-ghost-panel {
+  height: clamp(190px, 45vh, 355px);
+  padding: 0;
+}
+:is([data-loading='upload'], [data-loading='file'], [data-loading='unlock'], [data-loading='qr'])
+  .eh-ghost-panel
+  i {
+  display: none;
+}
+[data-loading='upload'] .eh-ghost-panel {
+  border: 1px dashed var(--peach);
+  opacity: 0.45;
+}
+[data-loading='unlock'] .eh-placeholder,
+[data-loading='qr'] .eh-placeholder {
+  max-width: 430px;
+}
+[data-loading='list'] .eh-ghost-panel {
+  background: repeating-linear-gradient(transparent 0 61px, var(--ghost) 61px 62px);
+}
+.dc-shell [role='progressbar'] {
+  height: 5px;
+  border: 0;
+  background: var(--line);
+  border-radius: 8px;
+}
+.dc-shell [role='progressbar'] > div {
+  background: var(--warm);
+  border-radius: inherit;
+}
+@media (max-width: 650px) {
+  .eh-placeholder {
+    width: 92%;
+  }
+  .eh-route[data-loading='home']::before {
+    background-image: url(/horizon-portrait.webp);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused]) .eh-orb {
+    animation: eh-orbit-spin 1.45s linear infinite;
+  }
+  html:not([data-motion-paused]) .eh-progress::after {
+    animation: eh-sweep 1.65s ease-in-out infinite;
+  }
+  html:not([data-motion-paused]) .eh-route .eh-busy {
+    animation: eh-arrive 0.18s ease-out both;
+  }
+  html:not([data-motion-paused]) main > :is(.dc-page, .horizon) {
+    animation: eh-arrive 0.16s ease-out both;
+  }
+}
+@keyframes eh-arrive {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes eh-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eh-sweep {
+  from {
+    transform: translateX(-175%);
+  }
+  to {
+    transform: translateX(175%);
+  }
+}

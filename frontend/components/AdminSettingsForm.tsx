@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 // components/AdminSettingsForm.tsx
 //
 // Settings editor used by the hidden admin dashboard. Lets an admin change the
@@ -171,7 +173,7 @@ export function AdminSettingsForm({
   };
 
   if (loading) {
-    return <p className="py-8 text-center text-on-surface-variant font-mono">Loading settings...</p>;
+    return <Busy label="Loading settings" />;
   }
 
   if (!settings) {
@@ -421,7 +423,7 @@ export function AdminSettingsForm({
         disabled={saving}
         className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-secondary bg-secondary px-6 py-2.5 font-mono font-bold text-on-fill uppercase tracking-wider shadow-[0_0_10px_rgba(76,215,246,0.3)] transition-all hover:shadow-[0_0_20px_rgba(76,215,246,0.5)] active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {saving ? 'Saving...' : 'Save Settings'}
+        {saving ? <Busy inline label="Saving" /> : 'Save Settings'}
       </button>
     </form>
   );

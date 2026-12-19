@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteLoading } from '@/components/LoadingSkeleton';
+
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -150,11 +152,7 @@ function QRGeneratorContent() {
 
 export default function QRGeneratorPage() {
   return (
-    <Suspense fallback={
-      <div className="text-center font-mono text-xs text-outline py-12 uppercase tracking-wider">
-        LOADING GENERATOR...
-      </div>
-    }>
+    <Suspense fallback={<RouteLoading variant="qr" label="Loading QR generator" />}>
       <QRGeneratorContent />
     </Suspense>
   );

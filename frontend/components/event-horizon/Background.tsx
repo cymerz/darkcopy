@@ -33,6 +33,7 @@ function motionMode() {
 function toggle() {
   sessionPause = motionMode() === 'playing';
   try { localStorage.setItem(preference, sessionPause ? '1' : '0'); } catch { /* session only */ }
+  document.documentElement.toggleAttribute('data-motion-paused', sessionPause);
   window.dispatchEvent(new Event(preference));
 }
 

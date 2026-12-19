@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   getAdminStats,
@@ -117,7 +119,7 @@ function TokenGate() {
           {error && <div role="alert" className="border-2 border-danger-red bg-error-container/20 px-4 py-3"><p className="text-sm font-mono text-error">⚠ ERROR: {error}</p></div>}
           <button type="submit" disabled={loading}
             className="inline-flex min-h-[44px] w-full items-center justify-center border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold text-sm uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px] disabled:opacity-60">
-            {loading ? 'VERIFYING...' : '> LOGIN'}
+            {loading ? <Busy inline label="Verifying" /> : '> LOGIN'}
           </button>
         </form>
       </div>
@@ -250,7 +252,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           <div className="flex flex-col sm:flex-row gap-2">
             <button type="button" onClick={handlePurge} disabled={loading || purging}
               className="inline-flex min-h-[44px] items-center justify-center border-2 border-tertiary text-tertiary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-tertiary hover:text-on-fill active:translate-y-[1px] disabled:opacity-60">
-              {purging ? 'PURGING...' : '> PURGE EXPIRED'}
+              {purging ? <Busy inline label="Purging" /> : '> PURGE EXPIRED'}
             </button>
             <button type="button" onClick={reload} disabled={loading}
               className="inline-flex min-h-[44px] items-center justify-center border-2 border-surface-variant text-on-surface-variant px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:border-secondary hover:text-secondary active:translate-y-[1px] disabled:opacity-60">
@@ -284,7 +286,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       ) : tab === 'backups' ? (
         <AdminBackupSection token={token} onUnauthorized={onLogout} />
       ) : loading ? (
-        <p className="py-8 text-center text-sm font-mono text-on-surface-variant">LOADING...</p>
+        <Busy label="Loading" />
       ) : tab === 'overview' ? (
         <div className="space-y-6">
           {/* Stats grid */}
@@ -383,7 +385,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
               className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary" />
             {pasteTotal > 0 && <span className="shrink-0 text-xs font-mono text-on-surface-variant">{pasteTotal} result{pasteTotal !== 1 ? 's' : ''}</span>}
           </div>
-          {loadingPastes ? <p className="py-8 text-center text-xs font-mono text-on-surface-variant">LOADING PASTES...</p> : (
+          {loadingPastes ? <Busy label="Loading pastes" /> : (
             <>
               <ListSection items={pastes} busySlug={busySlug} onDelete={handleDeletePaste} type="paste" />
               {pasteTotal > PAGE_SIZE && (
@@ -410,7 +412,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
               className="flex-1 min-h-[44px] border-2 border-surface-variant bg-surface-container-lowest px-3 py-2 text-on-surface placeholder-on-surface-variant font-mono text-sm focus:border-secondary" />
             {fileTotal > 0 && <span className="shrink-0 text-xs font-mono text-on-surface-variant">{fileTotal} result{fileTotal !== 1 ? 's' : ''}</span>}
           </div>
-          {loadingFiles ? <p className="py-8 text-center text-xs font-mono text-on-surface-variant">LOADING FILES...</p> : (
+          {loadingFiles ? <Busy label="Loading files" /> : (
             <>
               <ListSection items={files} busySlug={busySlug} onDelete={handleDeleteFile} type="file" />
               {fileTotal > PAGE_SIZE && (
@@ -429,7 +431,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
             </>
           )}
         </div>
-      ) : loadingReports ? <p className="py-8 text-center text-xs font-mono text-on-surface-variant">LOADING REPORTS...</p> : (
+      ) : loadingReports ? <Busy label="Loading reports" /> : (
         <ReportsTableSection reports={reports} busyId={busyReportId} onStatus={handleReportStatus} onDeleteContent={handleDeleteReportedContent} onDelete={handleDeleteReport} />
       )}
     </div>
@@ -642,7 +644,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
             disabled={creating || loading}
             className="inline-flex min-h-[44px] items-center justify-center border-2 border-secondary text-secondary px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all hover:bg-secondary hover:text-on-fill active:translate-y-[1px] disabled:opacity-60"
           >
-            {creating ? 'CREATING...' : '+ CREATE SNAPSHOT NOW'}
+            {creating ? <Busy inline label="Creating" /> : '+ CREATE SNAPSHOT NOW'}
           </button>
         </div>
 
@@ -679,7 +681,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
         )}
 
         {loading ? (
-          <p className="py-8 text-center text-sm font-mono text-on-surface-variant">LOADING BACKUP SNAPSHOTS...</p>
+          <Busy label="Loading backup snapshots" />
         ) : backups.length === 0 ? (
           <div className="py-8 text-center border-2 border-dashed border-surface-variant p-6">
             <p className="text-sm font-mono text-on-surface-variant">No backup snapshots found in server storage.</p>
@@ -729,7 +731,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
                         disabled={restoringFilename === b.filename}
                         className="inline-flex min-h-[44px] items-center border border-warning-orange text-warning-orange px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-warning-orange hover:text-on-fill transition-colors disabled:opacity-50"
                       >
-                        {restoringFilename === b.filename ? 'RESTORING...' : '[ RESTORE ]'}
+                        {restoringFilename === b.filename ? <Busy inline label="Restoring" /> : '[ RESTORE ]'}
                       </button>
                     </td>
                   </tr>
@@ -747,7 +749,7 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
         </p>
         <div className="flex items-center gap-3 pt-2">
           <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center border-2 border-surface-variant text-on-surface px-4 py-1.5 text-xs font-mono uppercase tracking-wider hover:border-secondary hover:text-secondary">
-            <span>{uploading ? 'UPLOADING & VALIDATING...' : 'SELECT JSON FILE TO RESTORE'}</span>
+            <span>{uploading ? <Busy inline label="Uploading and validating" /> : 'SELECT JSON FILE TO RESTORE'}</span>
             <input
               type="file"
               accept=".json"

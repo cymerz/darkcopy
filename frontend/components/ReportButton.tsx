@@ -1,5 +1,7 @@
 'use client';
 
+import { Busy } from '@/components/LoadingSkeleton';
+
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -120,7 +122,7 @@ export function ReportButton({ resourceType, slug, compact }: ReportButtonProps)
                     [ CANCEL ]</button>
                   <button type="submit" disabled={state === 'submitting' || !captchaPassed}
                     className="inline-flex min-h-[44px] w-full sm:flex-1 items-center justify-center border-2 border-danger-red text-danger-red px-4 py-2.5 font-mono text-sm uppercase tracking-wider transition-all hover:bg-danger-red hover:text-on-fill disabled:opacity-60">
-                    {state === 'submitting' ? 'SENDING...' : '> SUBMIT REPORT'}
+                    {state === 'submitting' ? <Busy inline label="Sending" /> : '> SUBMIT REPORT'}
                   </button>
                 </div>
               </form>
