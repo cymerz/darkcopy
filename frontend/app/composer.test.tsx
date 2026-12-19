@@ -11,9 +11,11 @@ jest.mock('@/lib/api', () => ({
 jest.mock('next/navigation', () => ({ useRouter: jest.fn(), useSearchParams: jest.fn() }));
 
 test.each([['Create paste', NewPastePage], ['Upload file', UploadPage]] as const)(
-  '%s integrates a single motion panel with the existing form', async (label, Page) => {
+  '%s opens a standalone workspace without a banner', async (label, Page) => {
     const { container } = render(await Page());
     expect(screen.queryByRole('heading', { name: label })).toBeVisible();
-    expect(container.querySelectorAll('.eh-compose canvas')).toHaveLength(1);
+    expect(container.querySelector('canvas, dialog')).toBeNull();
+    expect(screen.getByRole('link',{name:'New paste'})).toHaveAttribute('href','/new');
+    expect(screen.getByRole('link',{name:'Upload file'})).toHaveAttribute('href','/upload');
   },
 );

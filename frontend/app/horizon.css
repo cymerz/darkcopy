@@ -187,41 +187,7 @@ main:has(> .horizon) { max-width: none; padding: 0; }
 @keyframes eh-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: no-preference) {
   .copy-success-morph polyline { stroke-dasharray: 26; animation: eh-check .32s ease-out; }
-  .eh-compose [role=progressbar]:not([aria-valuenow]) > div { animation: eh-pending 1s alternate infinite ease-in-out; }
+  .dc-shell [role=progressbar]:not([aria-valuenow]) > div { animation: eh-pending 1s alternate infinite ease-in-out; }
 }
 @keyframes eh-check { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
 @keyframes eh-pending { to { transform: translateX(230%); } }
-/* Align the title and the orbit without putting form data inside the canvas. */
-.eh-compose { position: relative; --banner-height: clamp(110px, 17vh, 152px); }
-.eh-compose h1 {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  top: 0;
-  left: 5%;
-  max-width: 48%;
-  height: var(--banner-height);
-  color: #fffaf6;
-  font: 700 clamp(23px, 4vw, 50px)/1 'Helvetica Neue', Arial, sans-serif;
-  letter-spacing: -.056em;
-}
-.eh-compose .eh-banner { height: var(--banner-height); }
-.eh-compose .eh-banner::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, #090509ed, #09050999 36%, transparent 65%);
-}
-.dark body:has(.eh-compose) {
-  --color-secondary: 255 193 158;
-  --color-background: 9 7 12;
-  --color-terminal-bg: 10 8 14;
-  --color-surface-container-low: 24 20 26;
-}
-body:has(.eh-compose) > header { border-bottom-width: 1px; box-shadow: none; }
-@media (max-width: 540px) {
-  .eh-compose .eh-pause { right: 3px; bottom: 3px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .eh-compose h1 { animation: eh-in .22s ease-out both; }
-}

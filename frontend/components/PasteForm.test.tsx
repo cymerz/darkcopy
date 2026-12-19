@@ -70,6 +70,8 @@ describe('PasteForm', () => {
     createPasteMock.mockResolvedValue({ slug: 'my-link', url: '/my-link' });
     renderForm();
     fireEvent.change(screen.getByLabelText('Content'), { target: { value: 'once' } });
+    expect(screen.queryByLabelText(/Custom link/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'More options'}));
     fireEvent.change(screen.getByLabelText(/Custom link/), {target: {value: 'My-Link!'}});
     fireEvent.click(screen.getByLabelText('Burn after reading'));
     fireEvent.click(screen.getByRole('button', {name: 'Create paste'}));
@@ -107,17 +109,18 @@ describe('PasteForm', () => {
     expect(screen.getByLabelText(/Content/)).toBeRequired();
     expect(screen.getByLabelText(/Paste title/)).toBeInTheDocument();
     expect(screen.getByLabelText('Language')).toBeInTheDocument();
-    expect(screen.getByLabelText('Expires in')).toBeInTheDocument();
-    expect(screen.getByLabelText('PUBLIC')).toBeInTheDocument();
-    expect(screen.getByLabelText('UNLISTED')).toBeInTheDocument();
-    expect(screen.getByLabelText('PROTECTED')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expires in')).toHaveValue('1440');
+    expect(screen.getByLabelText('Visibility')).toHaveValue('unlisted');
+    expect(screen.getByRole('option', {name:/^PUBLIC$/i})).toBeInTheDocument();
+    expect(screen.getByRole('option', {name:/^UNLISTED$/i})).toBeInTheDocument();
+    expect(screen.getByRole('option', {name:/^PROTECTED$/i})).toBeInTheDocument();
   });
 
   it('hides the password field until password_protected is selected (Req 2.3)', () => {
     renderForm();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText('PROTECTED'));
+    fireEvent.change(screen.getByLabelText('Visibility'), {target:{value:'password_protected'}});
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
@@ -156,7 +159,7 @@ describe('PasteForm', () => {
     expect(formData.get('title')).toBe('My Title');
     expect(formData.get('language')).toBe('go');
     expect(formData.get('expires_in')).toBe('1440');
-    expect(formData.get('visibility')).toBe('public');
+    expect(formData.get('visibility')).toBe('unlisted');
     // Password omitted when not password_protected.
     expect(formData.get('password')).toBeNull();
   });
@@ -168,7 +171,7 @@ describe('PasteForm', () => {
     fireEvent.change(screen.getByLabelText(/Content/), {
       target: { value: 'secret' },
     });
-    fireEvent.click(screen.getByLabelText('PROTECTED'));
+    fireEvent.change(screen.getByLabelText('Visibility'), {target:{value:'password_protected'}});
     fireEvent.change(screen.getByLabelText('Password'), {
       target: { value: 's3cr3t' },
     });
@@ -200,4 +203,17 @@ describe('PasteForm', () => {
     expect(textarea.value).toBe('keep me');
     expect(pushMock).not.toHaveBeenCalled();
   });
+});
+it('supports wrapping, focus mode, Escape and keyboard submission', async () => {
+  createPasteMock.mockResolvedValue({slug:'short'});
+  renderForm();
+  const area = screen.getByLabelText('Content');
+  fireEvent.change(area,{target:{value:'hello'}});
+  fireEvent.click(screen.getByLabelText('Wrap lines'));
+  expect(area).toHaveAttribute('wrap','soft');
+  fireEvent.click(screen.getByLabelText('Fullscreen editor'));
+  fireEvent.keyDown(area,{key:'Escape'});
+  expect(screen.getByLabelText('Fullscreen editor')).toHaveAttribute('aria-pressed','false');
+  fireEvent.keyDown(area,{ctrlKey:true,key:'Enter'});
+  await waitFor(()=>expect(pushMock).toHaveBeenCalledWith('/short'));
 });

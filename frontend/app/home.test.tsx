@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { getRecentPastes } from '@/lib/api';
-import HomePage from './(home)/page';
+import HomePage from './page';
 
 jest.mock('@/lib/api', () => ({ getRecentPastes: jest.fn() }));
 beforeEach(() => {

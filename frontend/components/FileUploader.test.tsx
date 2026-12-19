@@ -70,16 +70,17 @@ describe('FileUploader', () => {
       expect(container.querySelector('[data-motion=success]')).toBeNull();
     } finally { jest.restoreAllMocks(); }
   });
-  it('renders the drop zone, "Choose file" button, expiry, and visibility controls', () => {
+  it('renders the drop zone, "Browse files" button, expiry, and visibility controls', () => {
     renderUploader();
     expect(screen.getByText(/Drop a file here/)).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Choose file' }),
+      screen.getByRole('button', { name: 'Browse files' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Expires in')).toBeInTheDocument();
-    expect(screen.getByLabelText('PUBLIC')).toBeInTheDocument();
-    expect(screen.getByLabelText('UNLISTED')).toBeInTheDocument();
-    expect(screen.getByLabelText('PROTECTED')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expires in')).toHaveValue('1440');
+    expect(screen.getByLabelText('Visibility')).toHaveValue('unlisted');
+    expect(screen.getByRole('option', {name:/^PUBLIC$/i})).toBeInTheDocument();
+    expect(screen.getByRole('option', {name:/^UNLISTED$/i})).toBeInTheDocument();
+    expect(screen.getByRole('option', {name:/^PROTECTED$/i})).toBeInTheDocument();
   });
 
   it('shows "Release file here" on dragover (Req 5.3)', () => {
@@ -115,7 +116,7 @@ describe('FileUploader', () => {
     renderUploader();
     expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText('PROTECTED'));
+    fireEvent.change(screen.getByLabelText('Visibility'), {target:{value:'password_protected'}});
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
@@ -162,8 +163,8 @@ describe('FileUploader', () => {
       // Verify the exact backend multipart field names.
       const sentForm = sendMock.mock.calls[0][0] as FormData;
       expect(sentForm.get('file')).toBeInstanceOf(File);
-      expect(sentForm.get('visibility')).toBe('public');
-      expect(sentForm.get('expires_in')).toBe('60');
+      expect(sentForm.get('visibility')).toBe('unlisted');
+      expect(sentForm.get('expires_in')).toBe('1440');
 
       // Simulate a successful response.
       const xhr = MockXHR.instances[0];
@@ -205,7 +206,7 @@ describe('FileUploader', () => {
       renderUploader();
       fireEvent.drop(screen.getByLabelText(/Upload zone/), { dataTransfer: { files: [new File(['abc'], 'x.txt')] } });
       fireEvent.click(screen.getByRole('button', { name: 'Upload file' }));
-      const motion = () => document.querySelector('.eh-banner');
+      const motion = () => document.querySelector('[data-motion]');
       expect(motion()).toHaveAttribute('data-motion', 'uploading');
       expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
       act(() => ProgressXHR.instance.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 2 } as ProgressEvent));
@@ -310,4 +311,10 @@ describe('FileUploader', () => {
       global.XMLHttpRequest = original;
     }
   });
+});
+it('uses available server defaults when preferred values are missing',()=>{
+  render(<FileUploader visibilities={['public']} expiryOptions={[EXPIRY_OPTIONS[0]]} />);
+  expect(screen.getByLabelText('Visibility')).toHaveValue('public');
+  expect(screen.getByLabelText('Expires in')).toHaveValue('60');
+  expect(screen.queryByRole('button',{name:'Upload file'})).toBeNull();
 });

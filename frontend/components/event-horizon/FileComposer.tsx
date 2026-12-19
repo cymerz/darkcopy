@@ -1,3 +1,4 @@
+import { Workspace } from './Workspace';
 import { getUploadOptions } from '@/lib/api';
 import { FileUploader } from '@/components/FileUploader';
 
@@ -11,8 +12,7 @@ export default async function FileComposer() {
   }
 
   return (
-    <section className="eh-compose">
-      <h1>Upload file</h1>
+    <Workspace upload>
       <FileUploader
         expiryOptions={data.expiry_options}
         visibilities={data.visibilities}
@@ -20,6 +20,6 @@ export default async function FileComposer() {
         disabled={data.disable_file_uploads ?? false}
         useDirectUpload={data.use_direct_upload ?? false}
       />
-    </section>
+    </Workspace>
   );
 }

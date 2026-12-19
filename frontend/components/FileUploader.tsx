@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ShareSettings } from './event-horizon/ShareSettings';
+import { Icon } from './event-horizon/Workspace';
+import { preferredExpiry, ShareSettings } from './event-horizon/ShareSettings';
 import { useDraftGuard } from './event-horizon/useDraftGuard';
 import { formatFileSize } from '@/lib/utils';
 import type { ExpiryOption, UploadResponse } from '@/lib/types';
@@ -29,15 +30,21 @@ export function visibilityLabel(value: string): string {
   return VISIBILITY_LABELS[value] ?? value.toUpperCase();
 }
 
-export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 1024 * 1024, disabled, useDirectUpload }: FileUploaderProps) {
+export function FileUploader({
+  expiryOptions,
+  visibilities,
+  maxFileSize = 100 * 1024 * 1024,
+  disabled,
+  useDirectUpload,
+}: FileUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [expiresIn, setExpiresIn] = useState(
-    expiryOptions[0] ? String(expiryOptions[0].duration) : '',
-  );
-  const [visibility, setVisibility] = useState(
-    visibilities.includes('public') ? 'public' : (visibilities[0] ?? 'public'),
-  );
+  const [expiresIn, setExpiresIn] = useState(preferredExpiry(expiryOptions));
+  const initialVisibility = visibilities.includes('unlisted') ? 'unlisted' : (visibilities[0] ?? '');
+  const [visibility, setVisibility] = useState(initialVisibility);
+  const preview = useRef<HTMLImageElement>(null);
+  const showImage =
+    !!file && file.size <= Math.min(maxFileSize, 12000000) && /^image\/(jpeg|png|webp|gif)$/.test(file.type);
   const [password, setPassword] = useState('');
 
   const [status, setStatus] = useState<UploadStatus>('idle');
@@ -52,17 +59,30 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   const xhrRef = useRef<XMLHttpRequest | null>(null);
   const uploadStartRef = useRef<number>(0);
 
+  useEffect(() => {
+    const image = preview.current;
+    if (!image || !file || !showImage || status === 'success') return;
+    const url = URL.createObjectURL(file);
+    image.hidden = false;
+    image.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file, showImage, status]);
   const isUploading = status === 'uploading';
   const isFormDisabled = isUploading || disabled;
 
-  const dirty = status !== 'success' && Boolean(file || password ||
-    visibility !== (visibilities.includes('public') ? 'public' : visibilities[0] ?? 'public') ||
-    expiresIn !== String(expiryOptions[0]?.duration ?? ''));
+  const dirty =
+    status !== 'success' &&
+    Boolean(
+      file || password || visibility !== initialVisibility || expiresIn !== preferredExpiry(expiryOptions),
+    );
   useDraftGuard(dirty);
   const active = useRef(true);
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; xhrRef.current?.abort(); };
+    return () => {
+      active.current = false;
+      xhrRef.current?.abort();
+    };
   }, []);
 
   const selectFile = (selected: File) => {
@@ -75,10 +95,17 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
     setError(selected.size > maxFileSize ? `Size exceeds max ${formatFileSize(maxFileSize)}` : null);
   };
 
-  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); if (!isFormDisabled) setIsDragging(true); };
-  const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(false); };
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!isFormDisabled) setIsDragging(true);
+  };
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setIsDragging(false);
+  };
   const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault(); setIsDragging(false);
+    e.preventDefault();
+    setIsDragging(false);
     if (isFormDisabled) return;
     const dropped = e.dataTransfer.files;
     if (dropped && dropped.length > 0) selectFile(dropped[0]);
@@ -87,12 +114,22 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
     const picked = e.target.files;
     if (!isFormDisabled && picked && picked.length > 0) selectFile(picked[0]);
   };
-  const openFileDialog = () => { if (!isFormDisabled) fileInputRef.current?.click(); };
-
+  const openFileDialog = () => {
+    if (!isFormDisabled) fileInputRef.current?.click();
+  };
 
   const handleUpload = () => {
-    if (!file || isFormDisabled || file.size > maxFileSize) return;
-    setStatus('uploading'); setProgress(undefined); setUploadSpeed(''); setEta(''); setError(null); setUploadUrl('');
+    if (!file || isFormDisabled || file.size > maxFileSize || !visibility) return;
+    if (visibility === 'password_protected' && !password) {
+      setError('Enter a password to upload.');
+      return;
+    }
+    setStatus('uploading');
+    setProgress(undefined);
+    setUploadSpeed('');
+    setEta('');
+    setError(null);
+    setUploadUrl('');
     setUploadedMd5('');
     uploadStartRef.current = Date.now();
 
@@ -119,7 +156,10 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
         }
       }
     };
-    const onError = (msg: string) => { setError(msg); setStatus('error'); };
+    const onError = (msg: string) => {
+      setError(msg);
+      setStatus('error');
+    };
     const onSuccess = (raw: string) => {
       if (!active.current) return;
       try {
@@ -129,7 +169,9 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
         }
         setUploadUrl(url.href);
         setStatus('success');
-      } catch { onError('Invalid file link.'); }
+      } catch {
+        onError('Invalid file link.');
+      }
     };
     const onAbort = () => {
       xhrRef.current = null;
@@ -138,43 +180,65 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
 
     if (useDirectUpload) {
       presignUpload({
-        filename: file.name, size_bytes: file.size, mime_type: file.type || 'application/octet-stream',
-        visibility, password: visibility === 'password_protected' ? password : '', expires_in: expiresIn,
-      }).then((presignData) => {
-        if (!active.current) return;
-        const xhr = new XMLHttpRequest(); xhrRef.current = xhr;
-        xhr.onabort = onAbort;
-        xhr.upload.onprogress = onProgress;
-        xhr.onload = () => {
-          xhrRef.current = null;
-          if (xhr.status === 200 || xhr.status === 201 || xhr.status === 204) {
-            const etag = xhr.getResponseHeader('ETag');
-            const md5Hash = etag ? etag.replace(/['"]/g, '').toLowerCase() : '';
-            if (md5Hash) setUploadedMd5(md5Hash);
+        filename: file.name,
+        size_bytes: file.size,
+        mime_type: file.type || 'application/octet-stream',
+        visibility,
+        password: visibility === 'password_protected' ? password : '',
+        expires_in: expiresIn,
+      })
+        .then((presignData) => {
+          if (!active.current) return;
+          const xhr = new XMLHttpRequest();
+          xhrRef.current = xhr;
+          xhr.onabort = onAbort;
+          xhr.upload.onprogress = onProgress;
+          xhr.onload = () => {
+            xhrRef.current = null;
+            if (xhr.status === 200 || xhr.status === 201 || xhr.status === 204) {
+              const etag = xhr.getResponseHeader('ETag');
+              const md5Hash = etag ? etag.replace(/['"]/g, '').toLowerCase() : '';
+              if (md5Hash) setUploadedMd5(md5Hash);
 
-            setProgress(100);
-            registerUploadedFile({
-              slug: presignData.slug, filename: file.name, size_bytes: file.size,
-              mime_type: file.type || 'application/octet-stream', storage_key: presignData.storage_key,
-              visibility, password: visibility === 'password_protected' ? password : '', expires_in: expiresIn,
-              md5_hash: md5Hash,
-            }).then((result) => {
-              onSuccess(result.url);
-            }).catch((err) => onError(err.message || 'Registration failed.'));
-          } else onError('Failed to upload file to storage.');
-        };
-        xhr.onerror = () => { xhrRef.current = null; onError('Network error during upload.'); };
-        xhr.open('PUT', presignData.upload_url);
-        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-        xhr.send(file);
-      }).catch((err) => { xhrRef.current = null; onError(err.message || 'Presign failed.'); });
+              setProgress(100);
+              registerUploadedFile({
+                slug: presignData.slug,
+                filename: file.name,
+                size_bytes: file.size,
+                mime_type: file.type || 'application/octet-stream',
+                storage_key: presignData.storage_key,
+                visibility,
+                password: visibility === 'password_protected' ? password : '',
+                expires_in: expiresIn,
+                md5_hash: md5Hash,
+              })
+                .then((result) => {
+                  onSuccess(result.url);
+                })
+                .catch((err) => onError(err.message || 'Registration failed.'));
+            } else onError('Failed to upload file to storage.');
+          };
+          xhr.onerror = () => {
+            xhrRef.current = null;
+            onError('Network error during upload.');
+          };
+          xhr.open('PUT', presignData.upload_url);
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+          xhr.send(file);
+        })
+        .catch((err) => {
+          xhrRef.current = null;
+          onError(err.message || 'Presign failed.');
+        });
     } else {
       const formData = new FormData();
-      formData.append('file', file); formData.append('visibility', visibility);
+      formData.append('file', file);
+      formData.append('visibility', visibility);
       formData.append('expires_in', expiresIn);
       if (visibility === 'password_protected') formData.append('password', password);
 
-      const xhr = new XMLHttpRequest(); xhrRef.current = xhr;
+      const xhr = new XMLHttpRequest();
+      xhrRef.current = xhr;
       xhr.onabort = onAbort;
       xhr.upload.onprogress = onProgress;
       xhr.onload = () => {
@@ -184,15 +248,26 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
             const result: UploadResponse = JSON.parse(xhr.responseText);
             if (result.md5_hash) setUploadedMd5(result.md5_hash);
             onSuccess(result.url);
-          } catch { onError('Invalid server response.'); }
+          } catch {
+            onError('Invalid server response.');
+          }
           return;
         }
-        if (xhr.status === 413) { onError(`Size exceeds max ${formatFileSize(maxFileSize)}`); return; }
+        if (xhr.status === 413) {
+          onError(`Size exceeds max ${formatFileSize(maxFileSize)}`);
+          return;
+        }
         let msg = 'Upload failed. Try again.';
-        try { const p = JSON.parse(xhr.responseText); if (p?.error) msg = p.error; } catch {}
+        try {
+          const p = JSON.parse(xhr.responseText);
+          if (p?.error) msg = p.error;
+        } catch {}
         onError(msg);
       };
-      xhr.onerror = () => { xhrRef.current = null; onError('Network error during upload.'); };
+      xhr.onerror = () => {
+        xhrRef.current = null;
+        onError('Network error during upload.');
+      };
       xhr.open('POST', '/api/upload');
       xhr.setRequestHeader('Accept', 'application/json');
       xhr.send(formData);
@@ -200,7 +275,12 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
   };
 
   const resetForAnother = () => {
-    setFile(null); setStatus('idle'); setProgress(0); setError(null); setUploadUrl(''); setUploadedMd5('');
+    setFile(null);
+    setStatus('idle');
+    setProgress(0);
+    setError(null);
+    setUploadUrl('');
+    setUploadedMd5('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -212,14 +292,24 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
           <p className="text-sm font-mono text-secondary">✓ FILE UPLOADED SUCCESSFULLY</p>
         </div>
         <div className="border-2 border-surface-variant bg-surface-container-lowest p-4 md:p-6">
-          <label htmlFor="upload-url" className="text-label-caps text-secondary block mb-2">FILE_URL</label>
+          <label htmlFor="upload-url" className="text-label-caps text-secondary block mb-2">
+            FILE_URL
+          </label>
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <input id="upload-url" type="text" readOnly value={uploadUrl}
+            <input
+              id="upload-url"
+              type="text"
+              readOnly
+              value={uploadUrl}
               onFocus={(e) => e.currentTarget.select()}
-              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary" />
+              className="flex-1 min-h-[44px] border-2 border-surface-variant bg-terminal-bg px-3 py-2.5 text-sm font-mono text-secondary"
+            />
             <CopyButton content={uploadUrl} />
           </div>
-          <a href={uploadUrl} className="inline-flex min-h-[44px] items-center text-sm font-mono text-secondary underline-offset-2 hover:underline mt-2">
+          <a
+            href={uploadUrl}
+            className="inline-flex min-h-[44px] items-center text-sm font-mono text-secondary underline-offset-2 hover:underline mt-2"
+          >
             {'>'} OPEN FILE
           </a>
           {uploadedMd5 && (
@@ -229,68 +319,135 @@ export function FileUploader({ expiryOptions, visibilities, maxFileSize = 100 * 
             </div>
           )}
         </div>
-        <button type="button" onClick={resetForAnother}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]">
+        <button
+          type="button"
+          onClick={resetForAnother}
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 border-2 border-secondary text-secondary px-6 py-2.5 font-mono font-bold uppercase tracking-wider transition-all duration-200 hover:bg-secondary hover:text-on-fill active:translate-y-[2px]"
+        >
           {'>'} UPLOAD ANOTHER
         </button>
       </div>
     );
   }
 
-  const motion = isUploading ? (progress === 100 ? 'finalizing' : 'uploading')
-    : isDragging ? 'dragging' : error ? 'error' : 'idle';
+  const motion = isUploading
+    ? progress === 100
+      ? 'finalizing'
+      : 'uploading'
+    : isDragging
+      ? 'dragging'
+      : error
+        ? 'error'
+        : 'idle';
   return (
     <div data-draft={dirty} data-busy={isUploading}>
-      <Background compact state={motion} progress={isUploading && progress != null ? progress / 100 : undefined} />
-      <div className="dc-workspace">
-        <div className="dc-drop-pane">
-          <button type="button" className="dc-drop" data-dragging={isDragging} disabled={isFormDisabled}
-            aria-label="Upload zone: drag file or tap to select" onClick={openFileDialog}
-            onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
-            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="32" cy="32" r="30" opacity=".22" />
-              <path d="M32 41V18m-9 9 9-9 9 9M17 38v7a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-7" />
-            </svg>
-            <strong>{isDragging ? 'Release file here' : file ? file.name : 'Drop a file here'}</strong>
-            <span>{file ? formatFileSize(file.size) : `One file up to ${formatFileSize(maxFileSize)}`}</span>
-          </button>
-          <input ref={fileInputRef} type="file" onChange={handleFileChange} hidden disabled={isFormDisabled} />
-          <div className="dc-file-actions">
-            <button type="button" onClick={openFileDialog} disabled={isFormDisabled}>{file ? 'Change file' : 'Choose file'}</button>
-            {file && <button type="button" onClick={resetForAnother} disabled={isFormDisabled}>Remove file</button>}
+      <div className="dc-heading">
+        <h2>Share a file</h2>
+        {file && (
+          <div className="dc-action">
+            <button
+              type="button"
+              className="dc-primary"
+              onClick={handleUpload}
+              disabled={isFormDisabled || !visibility || file.size > maxFileSize}
+            >
+              {isUploading ? (progress === 100 ? 'Finalizing...' : 'Uploading...') : 'Upload file'}
+              <Icon name="go" />
+            </button>
           </div>
-        </div>
-        <div className="dc-settings">
-          <h2>Share settings</h2>
-          <ShareSettings expiryOptions={expiryOptions} expiresIn={expiresIn} setExpiresIn={setExpiresIn}
-            choices={visibilities.map(value => ({ value, label: visibilityLabel(value) }))} visibility={visibility} setVisibility={setVisibility}
-            password={password} setPassword={setPassword} disabled={isFormDisabled} />
-          {disabled && <p role="status">Uploads are temporarily disabled.</p>}
-          {/* Progress */}
-          {isUploading && (
-            <div className="space-y-2" aria-live="polite">
-              <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
-                <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
-                <div className="flex items-center gap-3">
-                  {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
-                  {eta && <span className="text-on-surface-variant">{eta}</span>}
-                  {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
-                </div>
-              </div>
-              <div className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg" role="progressbar" aria-label="Upload progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-                <div className="h-full bg-secondary transition-[width] duration-150 ease-out" style={{ width: progress == null ? '30%' : `${progress}%` }} />
-              </div>
-            </div>
-          )}
-
-          {error && <p role="alert">{error}</p>}
-          <button type="button" className="dc-primary" onClick={handleUpload}
-            disabled={!file || isFormDisabled || file.size > maxFileSize}>
-            {isUploading ? (progress === 100 ? 'Finalizing...' : 'Uploading...') : 'Upload file'}
-            <span aria-hidden="true">↗</span>
+        )}
+      </div>
+      <div
+        className="dc-drop"
+        data-motion={motion}
+        data-progress={isUploading && progress != null ? progress / 100 : undefined}
+        aria-label="Upload zone: drag file or use Browse files"
+        role="group"
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        {/* Blob previews stay local and must not use the Next image optimizer. */}
+        {showImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            ref={preview}
+            alt="Selected image preview"
+            onError={(e) => {
+              e.currentTarget.hidden = true;
+            }}
+          />
+        ) : (
+          <div className="dc-orbit" aria-hidden="true">
+            <Icon name="up" />
+            <b />
+            <b />
+            <b />
+          </div>
+        )}
+        <strong>{isDragging ? 'Release file here' : file ? file.name : 'Drop a file here'}</strong>
+        <span>
+          {file
+            ? formatFileSize(file.size) + (file.type ? ' · ' + file.type : '')
+            : `One file, up to ${formatFileSize(maxFileSize)}`}
+        </span>
+        <input ref={fileInputRef} type="file" onChange={handleFileChange} hidden disabled={isFormDisabled} />
+        <div className="dc-actions">
+          <button
+            className={file ? 'dc-more' : 'dc-primary'}
+            type="button"
+            onClick={openFileDialog}
+            disabled={isFormDisabled}
+          >
+            {file ? 'Change file' : 'Browse files'}
           </button>
+          {file && (
+            <button type="button" onClick={resetForAnother} disabled={isFormDisabled}>
+              Remove file
+            </button>
+          )}
         </div>
       </div>
+      <ShareSettings
+        expiryOptions={expiryOptions}
+        expiresIn={expiresIn}
+        setExpiresIn={setExpiresIn}
+        choices={visibilities.map((value) => ({ value, label: visibilityLabel(value) }))}
+        visibility={visibility}
+        setVisibility={setVisibility}
+        password={password}
+        setPassword={setPassword}
+        disabled={isFormDisabled}
+      />
+      {(disabled || !visibility) && <p role="status">Uploads are temporarily disabled.</p>}
+      {/* Progress */}
+      {isUploading && (
+        <div className="space-y-2" aria-live="polite">
+          <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant flex-wrap gap-2">
+            <span className="uppercase">{progress === 100 ? 'FINALIZING...' : 'UPLOADING...'}</span>
+            <div className="flex items-center gap-3">
+              {uploadSpeed && <span className="text-secondary">{uploadSpeed}</span>}
+              {eta && <span className="text-on-surface-variant">{eta}</span>}
+              {progress != null && <span className="font-bold text-secondary">{progress}%</span>}
+            </div>
+          </div>
+          <div
+            className="h-3 w-full overflow-hidden border-2 border-surface-variant bg-terminal-bg"
+            role="progressbar"
+            aria-label="Upload progress"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full bg-secondary transition-[width] duration-150 ease-out"
+              style={{ width: progress == null ? '30%' : `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }
