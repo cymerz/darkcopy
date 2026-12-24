@@ -8,8 +8,8 @@ import (
 
 func TestS3Storage_PresignURL_Public_Download(t *testing.T) {
 	storage := &S3Storage{
-		bucket:       "erwinbackup",
-		customDomain: "cdn.beta.qzz.io/file/",
+		bucket:       "example-bucket",
+		customDomain: "cdn.example.com/file/",
 		isPublic:     true,
 	}
 
@@ -18,7 +18,7 @@ func TestS3Storage_PresignURL_Public_Download(t *testing.T) {
 		t.Fatalf("failed to presign public URL: %v", err)
 	}
 
-	expected := "https://cdn.beta.qzz.io/file/erwinbackup/uploads/xik4d7q0/file.jpg?download=true"
+	expected := "https://cdn.example.com/file/example-bucket/uploads/xik4d7q0/file.jpg?download=true"
 	if url != expected {
 		t.Errorf("expected URL %q, got %q", expected, url)
 	}
@@ -26,8 +26,8 @@ func TestS3Storage_PresignURL_Public_Download(t *testing.T) {
 
 func TestS3Storage_PresignURL_Public_Preview(t *testing.T) {
 	storage := &S3Storage{
-		bucket:       "erwinbackup",
-		customDomain: "cdn.beta.qzz.io/file/",
+		bucket:       "example-bucket",
+		customDomain: "cdn.example.com/file/",
 		isPublic:     true,
 	}
 
@@ -36,7 +36,7 @@ func TestS3Storage_PresignURL_Public_Preview(t *testing.T) {
 		t.Fatalf("failed to presign public URL: %v", err)
 	}
 
-	expected := "https://cdn.beta.qzz.io/file/erwinbackup/uploads/xik4d7q0/file.jpg"
+	expected := "https://cdn.example.com/file/example-bucket/uploads/xik4d7q0/file.jpg"
 	if url != expected {
 		t.Errorf("expected URL %q, got %q", expected, url)
 	}

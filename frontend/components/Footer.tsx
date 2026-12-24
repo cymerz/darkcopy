@@ -18,7 +18,7 @@ export function Footer() {
           {/* Right: Navigation Links */}
           <nav className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs font-mono text-on-surface-variant uppercase tracking-wider">
             <Link
-              href="https://github.com/cymerz/darkcopy_pub"
+              href="https://github.com/cymerz/darkcopy"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-hot-pink"

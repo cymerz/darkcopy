@@ -4,7 +4,9 @@ import React, { useState, useCallback } from 'react';
 
 
 // The domain shown in the API documentation examples.
-const API_DOMAIN = 'https://beta.qzz.io';
+const API_DOMAIN = (
+  process.env.NEXT_PUBLIC_APP_URL || 'https://darkcopy.example.com'
+).replace(/\/+$/, '');
 
 /* ────────────────────────────────────────────────────────────────────
    Types
