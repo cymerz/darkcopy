@@ -229,3 +229,11 @@ describe('apiFetch - Property 4: API Error Propagation', () => {
     expect(callHeaders.get('x-forwarded-for')).toBe('203.0.113.195');
   });
 });
+
+test('backup download URLs encode the filename and omit credentials', async () => {
+  const { getAdminBackupDownloadUrl } = await import('./api');
+  const url = new URL(getAdminBackupDownloadUrl('a?b #.json'), 'https://example.org');
+  expect(url.pathname).toMatch(/\/admin\/backups\/download\/a%3Fb%20%23\.json$/);
+  expect(url.search).toBe('');
+  expect(url.hash).toBe('');
+});

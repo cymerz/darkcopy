@@ -579,9 +579,8 @@ export async function restoreUploadedAdminBackup(
   return (await res.json()) as AdminRestoreResult;
 }
 
-/** Helper to trigger browser download for a snapshot file. */
-export function getAdminBackupDownloadUrl(token: string, filename: string): string {
-  const base = buildUrl(`/admin/backups/download/${encodeURIComponent(filename)}`);
-  return `${base}?token=${encodeURIComponent(token)}`;
+/** Credentials belong in the request header, never in the download URL. */
+export function getAdminBackupDownloadUrl(filename: string): string {
+  return buildUrl(`/admin/backups/download/${encodeURIComponent(filename)}`);
 }
 

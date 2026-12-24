@@ -579,12 +579,19 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
     }
   };
 
+  const [downloading, setDownloading] = useState<string | null>(null);
   const handleDownloadFile = async (filename: string) => {
+    setDownloading(filename);
+    setError(null);
     try {
-      const downloadUrl = getAdminBackupDownloadUrl(token, filename);
+      const downloadUrl = getAdminBackupDownloadUrl(filename);
       const res = await fetch(downloadUrl, {
+        cache: 'no-store',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
         headers: { 'X-Admin-Token': token },
       });
+      if (res.status === 401) return onUnauthorized();
       if (!res.ok) throw new Error('Download failed');
       const blob = await res.blob();
       const objectUrl = URL.createObjectURL(blob);
@@ -594,9 +601,11 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(objectUrl);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch {
       setError(`Failed to download backup file "${filename}".`);
+    } finally {
+      setDownloading(null);
     }
   };
 
@@ -719,9 +728,10 @@ function AdminBackupSection({ token, onUnauthorized }: { token: string; onUnauth
                       <button
                         type="button"
                         onClick={() => handleDownloadFile(b.filename)}
-                        className="inline-flex min-h-[44px] items-center border border-secondary text-secondary px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-secondary hover:text-on-fill transition-colors"
+                        disabled={downloading !== null}
+                        className="inline-flex min-h-[44px] items-center border border-secondary text-secondary px-2.5 py-1 text-[11px] uppercase tracking-wider hover:bg-secondary hover:text-on-fill transition-colors disabled:opacity-50"
                       >
-                        [ DOWNLOAD ]
+                        {downloading === b.filename ? 'DOWNLOADING...' : '[ DOWNLOAD ]'}
                       </button>
                       <button
                         type="button"

@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"strconv"
@@ -398,7 +399,7 @@ func main() {
 
 	// Group routes that require logging, metrics, and recovery.
 	r.Group(func(r chi.Router) {
-		r.Use(middleware.Logger)
+		r.Use(requestLogger(logger))
 		r.Use(middleware.Recoverer)
 
 		handler.RegisterPasteRoutes(r, pasteHandler)
@@ -474,8 +475,48 @@ func envOrDefaultInt(key string, defaultVal int) int {
 // envOrBool returns the boolean value of the environment variable named by key,
 // or false if the variable is not set, empty, or not a truthy value (true, 1, yes, on).
 func envOrBool(key string) bool {
-	v := strings.ToLower(strings.TrimSpace(os.Getenv(key)))
-	return v == "true" || v == "1" || v == "yes" || v == "on"
+	return envOrBoolDefault(key, false)
+}
+
+func envOrBoolDefault(key string, defaultVal bool) bool {
+	raw, ok := os.LookupEnv(key)
+	if !ok {
+		return defaultVal
+	}
+	v := strings.ToLower(strings.TrimSpace(raw))
+	if v == "" {
+		return defaultVal
+	}
+	switch v {
+	case "true", "1", "yes", "on":
+		return true
+	case "false", "0", "no", "off":
+		return false
+	default:
+		return defaultVal
+	}
+}
+
+func canonicalIP(rawIP string) string {
+	s := strings.TrimSpace(rawIP)
+	if s == "" {
+		return ""
+	}
+	if host, _, err := net.SplitHostPort(s); err == nil {
+		s = strings.TrimSpace(host)
+	}
+	if strings.HasPrefix(s, "[") && strings.HasSuffix(s, "]") {
+		s = s[1 : len(s)-1]
+	}
+	addr, err := netip.ParseAddr(s)
+	if err != nil {
+		return ""
+	}
+	addr = addr.Unmap()
+	if addr.Zone() != "" {
+		addr = addr.WithZone("")
+	}
+	return addr.String()
 }
 
 // RealIPMiddleware resolves the real client IP address from forwarded headers,
@@ -488,35 +529,61 @@ func envOrBool(key string) bool {
 // Trusted proxies are configured via the TRUSTED_PROXIES env var (comma-separated
 // CIDRs or IPs). When empty, private/loopback networks are trusted by default
 // (safe for typical reverse-proxy deployments).
+// Set TRUST_CF_CONNECTING_IP=true only when deployed behind Cloudflare.
 func RealIPMiddleware(next http.Handler) http.Handler {
-	trustedNets := parseTrustedProxies(os.Getenv("TRUSTED_PROXIES"))
+	return NewRealIPMiddleware(
+		os.Getenv("TRUSTED_PROXIES"),
+		envOrBoolDefault("TRUST_CF_CONNECTING_IP", false),
+	)(next)
+}
 
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Extract the direct connection IP (the proxy's IP, not the client's).
-		directIP, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if directIP == "" {
-			directIP = r.RemoteAddr
-		}
+// NewRealIPMiddleware returns a configurable RealIPMiddleware that validates
+// forwarding headers from trusted proxies, walks X-Forwarded-For right-to-left
+// across trusted hops, and strips untrusted forwarding headers from direct peers.
+func NewRealIPMiddleware(trustedRaw string, trustCF bool) func(http.Handler) http.Handler {
+	trustedNets := parseTrustedProxies(trustedRaw)
 
-		// Only trust forwarded headers if the direct connection is from a trusted proxy.
-		if isTrustedProxy(directIP, trustedNets) {
-			clientIP := ""
-
-			// 1. Check Cloudflare-specific header
-			if cfip := r.Header.Get("CF-Connecting-IP"); cfip != "" {
-				clientIP = cfip
-			} else if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-				// 2. Check X-Forwarded-For header and get the very first client IP
-				ips := strings.Split(xff, ",")
-				if firstIP := strings.TrimSpace(ips[0]); firstIP != "" {
-					clientIP = firstIP
-				}
-			} else if xri := r.Header.Get("X-Real-IP"); xri != "" {
-				// 3. Check X-Real-IP fallback
-				clientIP = xri
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Extract the direct connection IP (the proxy's IP, not the client's).
+			directIP, _, _ := net.SplitHostPort(r.RemoteAddr)
+			if directIP == "" {
+				directIP = r.RemoteAddr
 			}
 
-			// If a real client IP was successfully extracted, override r.RemoteAddr
+			// If the direct peer is NOT trusted, drop forwarding headers so
+			// nothing downstream can accidentally trust spoofed client headers.
+			if !isTrustedProxy(directIP, trustedNets) {
+				r.Header.Del("CF-Connecting-IP")
+				r.Header.Del("X-Forwarded-For")
+				r.Header.Del("X-Real-IP")
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			clientIP := ""
+
+			// 1. Check Cloudflare-specific header when enabled.
+			if trustCF {
+				if cfip := canonicalIP(r.Header.Get("CF-Connecting-IP")); cfip != "" {
+					clientIP = cfip
+				}
+			}
+			// 2. Walk X-Forwarded-For right-to-left across all header lines,
+			// skipping trusted proxy hops so an attacker cannot spoof earlier entries.
+			if clientIP == "" {
+				if xffVals := r.Header.Values("X-Forwarded-For"); len(xffVals) > 0 {
+					clientIP = resolveXFF(strings.Join(xffVals, ","), trustedNets)
+				}
+			}
+			// 3. Fall back to X-Real-IP when valid.
+			if clientIP == "" {
+				if xri := canonicalIP(r.Header.Get("X-Real-IP")); xri != "" {
+					clientIP = xri
+				}
+			}
+
+			// If a valid client IP was extracted, override r.RemoteAddr.
 			if clientIP != "" {
 				if _, port, err := net.SplitHostPort(r.RemoteAddr); err == nil {
 					r.RemoteAddr = net.JoinHostPort(clientIP, port)
@@ -524,10 +591,28 @@ func RealIPMiddleware(next http.Handler) http.Handler {
 					r.RemoteAddr = clientIP
 				}
 			}
-		}
 
-		next.ServeHTTP(w, r)
-	})
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// resolveXFF returns the rightmost valid IP in X-Forwarded-For that does not
+// belong to trustedNets, falling back to the leftmost valid IP if every hop is trusted.
+func resolveXFF(xff string, trustedNets []*net.IPNet) string {
+	parts := strings.Split(xff, ",")
+	leftmostValid := ""
+	for i := len(parts) - 1; i >= 0; i-- {
+		ip := canonicalIP(parts[i])
+		if ip == "" {
+			continue
+		}
+		leftmostValid = ip
+		if !isTrustedProxy(ip, trustedNets) {
+			return ip
+		}
+	}
+	return leftmostValid
 }
 
 // parseTrustedProxies parses a comma-separated list of CIDRs and IPs into
@@ -584,5 +669,24 @@ func isTrustedProxy(ip string, trusted []*net.IPNet) bool {
 		}
 	}
 	return false
+}
+
+// Log route templates only. Raw URLs can contain credentials and private slugs.
+func requestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			start := time.Now()
+			ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+			next.ServeHTTP(ww, r)
+			status := ww.Status()
+			if status == 0 {
+				status = http.StatusOK
+			}
+			logger.Info("http_request", "method", r.Method,
+				"route", chi.RouteContext(r.Context()).RoutePattern(),
+				"remote_addr", r.RemoteAddr, "status", status,
+				"bytes", ww.BytesWritten(), "duration", time.Since(start))
+		})
+	}
 }
 

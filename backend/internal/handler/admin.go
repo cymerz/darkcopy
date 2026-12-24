@@ -115,6 +115,10 @@ func RegisterAdminRoutes(r chi.Router, h *AdminHandler) {
 // with 404 so its existence is not advertised.
 func (h *AdminHandler) requireToken(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Set("Pragma", "no-cache")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if h.token == "" {
 			http.NotFound(w, r)
 			return
@@ -125,9 +129,6 @@ func (h *AdminHandler) requireToken(next http.Handler) http.Handler {
 			if auth := r.Header.Get("Authorization"); len(auth) > 7 && auth[:7] == "Bearer " {
 				provided = auth[7:]
 			}
-		}
-		if provided == "" {
-			provided = r.URL.Query().Get("token")
 		}
 
 		if subtle.ConstantTimeCompare([]byte(provided), []byte(h.token)) != 1 {
